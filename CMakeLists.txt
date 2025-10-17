@@ -35,7 +35,12 @@ find_package(ffmpeg CONFIG REQUIRED)
 find_package(OpenCV CONFIG REQUIRED)
 find_package(stb CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
-include_directories(${ffmpeg_INCLUDE_DIRS} ${stb_INCLUDE_DIRS} ${CMAKE_CURRENT_SOURCE_DIR}/qt)
+include_directories(
+        ${ffmpeg_INCLUDE_DIRS}
+        ${stb_INCLUDE_DIRS}
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt
+        ${CMAKE_CURRENT_SOURCE_DIR}/player/include
+)
 
 # 添加头文件路径
 set(INCLUDE_DIRS

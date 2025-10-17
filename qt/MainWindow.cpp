@@ -1,0 +1,65 @@
+#include "MainWindow.h"
+
+#include <iostream>
+
+#include <QApplication>
+#include <QSplitter>
+#include <QVBoxLayout>
+
+MainWindow::MainWindow() {
+    // 设置布局
+    auto vbox = new QVBoxLayout();
+    vbox->setContentsMargins(0, 0, 0, 0);
+    setLayout(vbox);
+
+    // 添加进度条
+    m_progressSlider = new QSlider(Qt::Horizontal, this);
+    m_progressSlider->setRange(0, 1000);
+    m_progressSlider->setValue(0);
+    // 连接进度条的 sliderMoved 信号到自定义的槽函数
+    connect(m_progressSlider, &QSlider::sliderMoved, this, &MainWindow::onSliderMoved);
+    vbox->addWidget(m_progressSlider);
+
+    // 设置窗口最小尺寸
+    setMinimumWidth(1280);
+    setMinimumHeight(720);
+}
+
+MainWindow::~MainWindow() = default;
+
+void MainWindow::resizeEvent(QResizeEvent* event) {
+    // 处理窗口大小调整事件
+    QWidget::resizeEvent(event);
+}
+
+void MainWindow::mousePressEvent(QMouseEvent *event) {
+    // 处理鼠标按下事件
+    QWidget::mousePressEvent(event);
+}
+
+void MainWindow::mouseMoveEvent(QMouseEvent* event) {
+    // 处理鼠标移动事件
+    QWidget::mouseMoveEvent(event);
+}
+
+void MainWindow::mouseReleaseEvent(QMouseEvent* event) {
+    // 处理鼠标释放事件
+    QWidget::mouseReleaseEvent(event);
+}
+
+void MainWindow::mouseDoubleClickEvent(QMouseEvent* event) {
+    // 处理鼠标双击事件
+    QWidget::mouseDoubleClickEvent(event);
+    if (windowState() == Qt::WindowMaximized) {
+        showNormal();  // 如果窗口已最大化，则恢复正常大小
+    } else {
+        showMaximized();  // 否则，最大化窗口
+    }
+}
+
+void MainWindow::onSliderMoved(int value) {
+    // 处理进度条滑动事件
+#ifdef DEBUG
+    std::cout << "[DEBUG]value = " << value << std::endl;
+#endif
+}
