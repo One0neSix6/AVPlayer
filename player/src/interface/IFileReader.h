@@ -3,8 +3,8 @@
 #include <memory>
 #include <string>
 
-#include <define/IAudioSamples.h>
-#include <define/IVideoFrame.h>
+#include "define/IAudioSamples.h"
+#include "define/IVideoFrame.h"
 
 namespace av {
 

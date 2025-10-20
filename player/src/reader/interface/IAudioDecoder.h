@@ -19,7 +19,7 @@ struct IAudioDecoder {
 
     struct Listener {
         virtual ~Listener() = default;
-        virtual void OnNotifyAudioSamples(std::shared_ptr<IAudioSamples>) = 0;
+        virtual void OnNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) = 0;
     };
 
     virtual void SetListener(IAudioDecoder::Listener* listener) = 0;

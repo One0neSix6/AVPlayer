@@ -24,7 +24,7 @@ void AudioDecoder::SetListener(IAudioDecoder::Listener* listener) {
 
 void AudioDecoder::SetStream(AVStream* stream) {
     if (stream == nullptr) {
-        Debug("stream is null");
+        LogDebug("stream is null");
         return;
     }
     {
@@ -34,18 +34,22 @@ void AudioDecoder::SetStream(AVStream* stream) {
     std::lock_guard<std::mutex> lock(m_contextMutex);
     CleanUpContext();
     // 解码器相关
-    m_codecContext = avcodec_alloc_context3(nullptr);
-    if (avcodec_parameters_to_context(m_codecContext, stream->codecpar) < 0) {
-        Debug("audio codec param to context fail");
+    AVCodec* codec = avcodec_find_decoder(stream->codecpar->codec_id);
+    if (codec == nullptr) {
+        LogDebug("find audio decoder fail");
         return;
     }
-    AVCodec* codec = avcodec_find_decoder(m_codecContext->codec_id);
-    if (codec == nullptr) {
-        Debug("find audio decoder fail");
+    m_codecContext = avcodec_alloc_context3(codec);
+    if (m_codecContext == nullptr) {
+        LogDebug("audio codec context is null");
+        return;
+    }
+    if (avcodec_parameters_to_context(m_codecContext, stream->codecpar) < 0) {
+        LogDebug("audio codec param to context fail");
         return;
     }
     if (avcodec_open2(m_codecContext, codec, nullptr) < 0) {
-        Debug("open audio decoder fail");
+        LogDebug("open audio decoder fail");
         return;
     }
     // 重采样器相关
@@ -55,11 +59,11 @@ void AudioDecoder::SetStream(AVStream* stream) {
         0, nullptr
     );
     if (m_swrContext == nullptr || swr_init(m_swrContext) < 0) {
-        Debug("swr context is null or init swr fail");
+        LogDebug("swr context is null or init swr fail");
         return;
     }
     m_timeBase = stream->time_base;
-    Debug("Set audio stream success");
+    LogDebug("Set audio stream success");
 }
 
 void AudioDecoder::Decode(const std::shared_ptr<IAVPacket> packet) {

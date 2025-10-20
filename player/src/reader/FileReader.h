@@ -3,6 +3,7 @@
 #include "interface/IFileReader.h"
 #include "reader/interface/IDeMuxer.h"
 #include "interface/IAudioDecoder.h"
+#include "interface/IVideoDecoder.h"
 
 #include <mutex>
 #include <memory>
@@ -11,7 +12,8 @@ namespace av {
 
 class FileReader final : public IFileReader,
                          public IDeMuxer::Listener,
-                         public IAudioDecoder::Listener {
+                         public IAudioDecoder::Listener,
+                         public IVideoDecoder::Listener {
 public:
     FileReader();
     ~FileReader() override;
@@ -25,6 +27,8 @@ private:
     void OnNotifyVideoStream(AVStream* videoStream) override;
     // IAudioDecoder::Listener
     void OnNotifyAudioSamples(std::shared_ptr<IAudioSamples>) override;
+    // IVideoDecoder::Listener
+    void OnNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) override;
 private:
     // 数据回调
     IFileReader::Listener* m_listener{nullptr};
@@ -35,6 +39,7 @@ private:
 
     // 解码器
     std::shared_ptr<IAudioDecoder> m_audioDecoder;
+    std::shared_ptr<IVideoDecoder> m_videoDecoder;
 };
 
 }

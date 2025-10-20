@@ -5,22 +5,27 @@
 namespace av {
 
 IFileReader* IFileReader::Create() {
-    Debug("IFileReader::Create()");
+    LogDebug("IFileReader::Create()");
     return new FileReader();
 }
 
 FileReader::FileReader() {
-    Debug("FileReader::FileReader()");
+    LogDebug("FileReader::FileReader()");
     m_deMuxer = std::shared_ptr<IDeMuxer>(IDeMuxer::Create());
+
     m_audioDecoder = std::shared_ptr<IAudioDecoder>(IAudioDecoder::Create(2, 44100));
+    m_videoDecoder = std::shared_ptr<IVideoDecoder>(IVideoDecoder::Create());
 
     m_deMuxer->SetListener(this);
     m_audioDecoder->SetListener(this);
+    m_videoDecoder->SetListener(this);
 }
 
 FileReader::~FileReader() {
-    Debug("FileReader::~FileReader()");
+    LogDebug("FileReader::~FileReader()");
     m_deMuxer = nullptr;
+    m_audioDecoder = nullptr;
+    m_videoDecoder = nullptr;
 }
 
 void FileReader::SetListener(IFileReader::Listener* listener) {
@@ -29,7 +34,7 @@ void FileReader::SetListener(IFileReader::Listener* listener) {
 }
 
 bool FileReader::Open(const std::string& url) {
-    Debug("FileReader::Open()");
+    LogDebug("FileReader::Open()");
     if (!m_deMuxer) {
         return false;
     }
@@ -43,13 +48,22 @@ void FileReader::OnNotifyAudioStream(AVStream* audioStream) {
 }
 
 void FileReader::OnNotifyVideoStream(AVStream* videoStream) {
-
+    if (m_videoDecoder) {
+        m_videoDecoder->SetStream(videoStream);
+    }
 }
 
 void FileReader::OnNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) {
     std::lock_guard<std::recursive_mutex> lock(m_listenerMutex);
     if (m_listener) {
         m_listener->OnFileReaderNotifyAudioSamples(audioSamples);
+    }
+}
+
+void FileReader::OnNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
+    std::lock_guard<std::recursive_mutex> lock(m_listenerMutex);
+    if (m_listener) {
+        m_listener->OnFileReaderNotifyVideoFrame(videoFrame);
     }
 }
 }
