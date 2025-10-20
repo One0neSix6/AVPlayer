@@ -1,24 +1,26 @@
 #pragma once
 
 #include <mutex>
+#include <list>
 
 #include "interface/IAudioDecoder.h"
 
 extern "C" {
 #include "libavcodec/avcodec.h"
 #include "libswresample/swresample.h"
+#include "libavutil/rational.h"
 }
 
 namespace av {
 
 class AudioDecoder final : public IAudioDecoder {
 public:
-    AudioDecoder(unsigned int channels, unsigned int sampleRate);
+    AudioDecoder(unsigned int targetChannels, unsigned int targetSampleRate);
     ~AudioDecoder() override;
 
     void SetListener(IAudioDecoder::Listener* listener) override;
     void SetStream(AVStream* stream) override;
-    void Decode(std::shared_ptr<IAVPacket>) override;
+    void Decode(std::shared_ptr<IAVPacket> packet) override;
 private:
     void CleanUpContext();
 private:
@@ -31,6 +33,10 @@ private:
     std::mutex m_contextMutex;
     AVCodecContext* m_codecContext{nullptr}; // 解码器上下文
     SwrContext* m_swrContext{nullptr}; // 重采样上下文
+    AVRational m_timeBase{AVRational{1, 1}};
+    // AVPacket 队列
+    std::mutex m_packetQueueMutex;
+    std::list<std::shared_ptr<IAVPacket>> m_packetQueue;
 };
 
 }

@@ -2,13 +2,16 @@
 
 #include "interface/IFileReader.h"
 #include "reader/interface/IDeMuxer.h"
+#include "interface/IAudioDecoder.h"
 
 #include <mutex>
 #include <memory>
 
 namespace av {
 
-class FileReader final : public IFileReader {
+class FileReader final : public IFileReader,
+                         public IDeMuxer::Listener,
+                         public IAudioDecoder::Listener {
 public:
     FileReader();
     ~FileReader() override;
@@ -17,12 +20,21 @@ public:
 
     bool Open(const std::string& url) override;
 private:
+    // IDeMuxer::Listener
+    void OnNotifyAudioStream(AVStream* audioStream) override;
+    void OnNotifyVideoStream(AVStream* videoStream) override;
+    // IAudioDecoder::Listener
+    void OnNotifyAudioSamples(std::shared_ptr<IAudioSamples>) override;
+private:
     // 数据回调
     IFileReader::Listener* m_listener{nullptr};
     std::recursive_mutex m_listenerMutex;
 
     // 解封装器
     std::shared_ptr<IDeMuxer> m_deMuxer;
+
+    // 解码器
+    std::shared_ptr<IAudioDecoder> m_audioDecoder;
 };
 
 }

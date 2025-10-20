@@ -14,7 +14,7 @@ class DeMuxer final : public IDeMuxer {
 public:
     DeMuxer();
     ~DeMuxer() override;
-
+    void SetListener(IDeMuxer::Listener* listener) override;
     bool Open(const std::string& url) override;
 private:
     struct StreamInfo {
@@ -25,6 +25,9 @@ private:
     std::mutex m_formatMutex;
     StreamInfo m_audioStream;
     StreamInfo m_videoStream;
+
+    std::recursive_mutex m_listenerMutex;
+    IDeMuxer::Listener* m_listener;
 };
 
 }

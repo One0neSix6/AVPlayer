@@ -15,6 +15,11 @@ namespace av {
         Debug("DeMuxer::~DeMuxer()");
     }
 
+    void DeMuxer::SetListener(IDeMuxer::Listener* listener) {
+        std::lock_guard<std::recursive_mutex> lock(m_listenerMutex);
+        m_listener = listener;
+    }
+
     bool DeMuxer::Open(const std::string& url) {
         std::lock_guard<std::mutex> lock(m_formatMutex);
         Debug("DeMuxer::Open, url = ", url);
@@ -29,6 +34,10 @@ namespace av {
         for (int i = 0; i < m_formatCtx->nb_streams; ++i) {
             if (m_formatCtx->streams[i]->codecpar->codec_type == AVMEDIA_TYPE_AUDIO) {
                 m_audioStream.index = i;
+                std::lock_guard<std::recursive_mutex> lock(m_listenerMutex);
+                if (m_listener) {
+                    m_listener->OnNotifyAudioStream(m_formatCtx->streams[i]);
+                }
             } else if (m_formatCtx->streams[i]->codecpar->codec_type == AVMEDIA_TYPE_VIDEO) {
                 m_videoStream.index = i;
             }
