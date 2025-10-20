@@ -18,6 +18,7 @@ endif ()
 
 if (MSVC)
     add_compile_options(/utf-8)
+    add_compile_options(/permissive-) # Qt 要求开启 严格标准兼容模式（/permissive-） 才能正确解析模板和 inline 函数。
     add_compile_options(/utf-8 /Zc:__cplusplus) # 确保 MSVC 识别出 __cplusplus 的正确值
 endif()
 
@@ -39,7 +40,9 @@ include_directories(
         ${ffmpeg_INCLUDE_DIRS}
         ${stb_INCLUDE_DIRS}
         ${CMAKE_CURRENT_SOURCE_DIR}/qt
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/ui
         ${CMAKE_CURRENT_SOURCE_DIR}/player/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/player/qt
 )
 
 # 添加头文件路径
@@ -51,6 +54,9 @@ set(INCLUDE_DIRS
         ${Qt6OpenGLWidgets_INCLUDE_DIRS}
         ${Qt6Multimedia_INCLUDE_DIRS}
 )
+
+# 拷贝资源文件
+file(COPY ${CMAKE_SOURCE_DIR}/resources DESTINATION ${CMAKE_BINARY_DIR})
 
 # 静态库源文件
 file(GLOB_RECURSE LIBRARY_SOURCE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/player/*.cpp)

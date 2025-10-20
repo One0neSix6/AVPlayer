@@ -4,8 +4,7 @@
 #include <memory>
 #include <functional>
 
-#include <GL/gl.h>
-
+#include "IGLContext.h"
 #include "BaseDef.h"
 
 namespace av {
