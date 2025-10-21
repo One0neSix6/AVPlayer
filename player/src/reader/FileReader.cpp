@@ -23,6 +23,9 @@ FileReader::FileReader() {
 
 FileReader::~FileReader() {
     LogDebug("FileReader::~FileReader()");
+    if (m_deMuxer) {
+        m_deMuxer->Pause();
+    }
     m_deMuxer = nullptr;
     m_audioDecoder = nullptr;
     m_videoDecoder = nullptr;
@@ -41,6 +44,32 @@ bool FileReader::Open(const std::string& url) {
     return m_deMuxer->Open(url);
 }
 
+void FileReader::Start() {
+    if (m_deMuxer) {
+        m_deMuxer->Start();
+    }
+}
+
+void FileReader::Pause() {
+    if (m_deMuxer) {
+        m_deMuxer->Pause();
+    }
+}
+
+void FileReader::Stop() {
+    if (m_deMuxer) {
+        m_deMuxer->Stop();
+    }
+}
+
+int FileReader::GetVideoWidth() {
+    return m_videoDecoder ? m_videoDecoder->GetVideoWidth() : 0;
+}
+
+int FileReader::GetVideoHeight() {
+    return m_videoDecoder ? m_videoDecoder->GetVideoHeight() : 0;
+}
+
 void FileReader::OnNotifyAudioStream(AVStream* audioStream) {
     if (m_audioDecoder) {
         m_audioDecoder->SetStream(audioStream);
@@ -50,6 +79,18 @@ void FileReader::OnNotifyAudioStream(AVStream* audioStream) {
 void FileReader::OnNotifyVideoStream(AVStream* videoStream) {
     if (m_videoDecoder) {
         m_videoDecoder->SetStream(videoStream);
+    }
+}
+
+void FileReader::OnNotifyAudioPacket(std::shared_ptr<IAVPacket> packet) {
+    if (m_audioDecoder) {
+        m_audioDecoder->Decode(packet);
+    }
+}
+
+void FileReader::OnNotifyVideoPacket(std::shared_ptr<IAVPacket> packet) {
+    if (m_videoDecoder) {
+        m_videoDecoder->Decode(packet);
     }
 }
 

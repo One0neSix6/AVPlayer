@@ -21,10 +21,18 @@ public:
     void SetListener(IFileReader::Listener* listener) override;
 
     bool Open(const std::string& url) override;
+    void Start() override;
+    void Pause() override;
+    void Stop() override;
+
+    int GetVideoWidth() override;
+    int GetVideoHeight() override;
 private:
     // IDeMuxer::Listener
     void OnNotifyAudioStream(AVStream* audioStream) override;
     void OnNotifyVideoStream(AVStream* videoStream) override;
+    void OnNotifyAudioPacket(std::shared_ptr<IAVPacket> packet) override;
+    void OnNotifyVideoPacket(std::shared_ptr<IAVPacket> packet) override;
     // IAudioDecoder::Listener
     void OnNotifyAudioSamples(std::shared_ptr<IAudioSamples>) override;
     // IVideoDecoder::Listener

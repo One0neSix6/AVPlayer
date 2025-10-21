@@ -27,6 +27,12 @@ struct IFileReader {
     virtual void SetListener(Listener* listener) = 0;
 
     virtual bool Open(const std::string& url) = 0;
+    virtual void Start() = 0;
+    virtual void Pause() = 0;
+    virtual void Stop() = 0;
+
+    virtual int GetVideoWidth() = 0;
+    virtual int GetVideoHeight() = 0;
 };
 
 }

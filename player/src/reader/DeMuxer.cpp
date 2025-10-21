@@ -9,10 +9,22 @@ namespace av {
 
     DeMuxer::DeMuxer() {
         LogDebug("DeMuxer::DeMuxer()");
+        m_audioStream.pipelineReleaseCallback = std::make_shared<std::function<void()>>([&]() -> void {
+            ReleaseAudioPiplineResource();
+        });
+        m_videoStream.pipelineReleaseCallback = std::make_shared<std::function<void()>>([&]() -> void {
+            ReleaseVideoPiplineResource();
+        });
+        m_thread = std::thread(&DeMuxer::ThreadLoop, this);
+        LogDebug("DeMuxer thread create success, threadId = ", m_thread.get_id());
     }
 
     DeMuxer::~DeMuxer() {
         LogDebug("DeMuxer::~DeMuxer()");
+        Stop();
+        if (m_thread.joinable()) {
+            m_thread.join();
+        }
         std::lock_guard<std::mutex> lock(m_formatMutex);
         if (m_formatCtx) {
             avformat_close_input(&m_formatCtx);
@@ -54,5 +66,82 @@ namespace av {
             LogWarn("audio or video stream not found");
         }
         return true;
+    }
+
+    void DeMuxer::Start() {
+        m_paused = false;
+        m_notifier.Notify();
+    }
+
+    void DeMuxer::Pause() {
+        m_paused = true;
+        m_notifier.Notify();
+    }
+
+    void DeMuxer::Stop() {
+        m_stoped = true;
+        m_notifier.Notify();
+    }
+
+    void DeMuxer::ThreadLoop() {
+        while (true) {
+            m_notifier.Wait(100);
+            if (m_stoped) {
+                break;
+            }
+            if (!m_paused && (m_audioStream.pipelineResourceCount > 0 || m_videoStream.pipelineResourceCount > 0)) {
+                if (!ReadAndSendPacket()) {
+                    break;
+                }
+            }
+        }
+        LogDebug("ThreadLoop end");
+    }
+
+    bool DeMuxer::ReadAndSendPacket() {
+        std::lock_guard<std::mutex> lock(m_formatMutex);
+        if (m_formatCtx == nullptr) {
+            m_paused = true;
+            return true;
+        }
+        AVPacket packet;
+        auto res = av_read_frame(m_formatCtx, &packet);
+        if (res >= 0) {
+            std::lock_guard<std::recursive_mutex> listenerLock(m_listenerMutex);
+            if (m_listener == nullptr) {
+                av_packet_unref(&packet);
+                return true;
+            }
+            if (packet.stream_index == m_audioStream.index) {
+                --m_audioStream.pipelineResourceCount;
+                auto avPacket = std::make_shared<IAVPacket>(av_packet_clone(&packet));
+                avPacket->releaseCallback = m_audioStream.pipelineReleaseCallback;
+                m_listener->OnNotifyAudioPacket(avPacket);
+            } else {
+                --m_videoStream.pipelineResourceCount;
+                auto avPacket = std::make_shared<IAVPacket>(av_packet_clone(&packet));
+                avPacket->releaseCallback = m_videoStream.pipelineReleaseCallback;
+                m_listener->OnNotifyVideoPacket(avPacket);
+            }
+            LogDebug("audio count = ", m_audioStream.pipelineResourceCount, ", video count = ", m_videoStream.pipelineResourceCount);
+            av_packet_unref(&packet);
+        } else if (res == AVERROR_EOF) {
+            m_paused = true;
+            LogDebug("ReadAndSendPacket , res = EOF");
+        } else {
+            LogDebug("ReadAndSendPacket error, res = ", res);
+            return false;
+        }
+        return true;
+    }
+
+    void DeMuxer::ReleaseAudioPiplineResource() {
+        ++m_audioStream.pipelineResourceCount;
+        m_notifier.Notify();
+    }
+
+    void DeMuxer::ReleaseVideoPiplineResource() {
+        ++m_videoStream.pipelineResourceCount;
+        m_notifier.Notify();
     }
 }
