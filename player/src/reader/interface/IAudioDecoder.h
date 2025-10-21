@@ -7,6 +7,7 @@
 
 extern "C" {
 #include "libavformat/avformat.h"
+#include "libavutil/opt.h"
 }
 
 namespace av {
@@ -25,6 +26,10 @@ struct IAudioDecoder {
     virtual void SetListener(IAudioDecoder::Listener* listener) = 0;
     virtual void SetStream(AVStream* stream) = 0;
     virtual void Decode(std::shared_ptr<IAVPacket> packet) = 0;
+
+    virtual void Start() = 0;
+    virtual void Pause() = 0;
+    virtual void Stop() = 0;
 };
 
 }

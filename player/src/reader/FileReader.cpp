@@ -48,17 +48,26 @@ void FileReader::Start() {
     if (m_deMuxer) {
         m_deMuxer->Start();
     }
+    if (m_audioDecoder) {
+        m_audioDecoder->Start();
+    }
 }
 
 void FileReader::Pause() {
     if (m_deMuxer) {
         m_deMuxer->Pause();
     }
+    if (m_audioDecoder) {
+        m_audioDecoder->Pause();
+    }
 }
 
 void FileReader::Stop() {
     if (m_deMuxer) {
         m_deMuxer->Stop();
+    }
+    if (m_audioDecoder) {
+        m_audioDecoder->Stop();
     }
 }
 
@@ -95,6 +104,7 @@ void FileReader::OnNotifyVideoPacket(std::shared_ptr<IAVPacket> packet) {
 }
 
 void FileReader::OnNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) {
+    // LogDebug("OnNotifyAudioSamples call");
     std::lock_guard<std::recursive_mutex> lock(m_listenerMutex);
     if (m_listener) {
         m_listener->OnFileReaderNotifyAudioSamples(audioSamples);

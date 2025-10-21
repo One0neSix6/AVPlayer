@@ -95,7 +95,7 @@ namespace av {
                 }
             }
         }
-        LogDebug("ThreadLoop end");
+        LogDebug("DeMuxer ThreadLoop end");
     }
 
     bool DeMuxer::ReadAndSendPacket() {
@@ -123,7 +123,7 @@ namespace av {
                 avPacket->releaseCallback = m_videoStream.pipelineReleaseCallback;
                 m_listener->OnNotifyVideoPacket(avPacket);
             }
-            LogDebug("audio count = ", m_audioStream.pipelineResourceCount, ", video count = ", m_videoStream.pipelineResourceCount);
+            // LogDebug("DeMuxer audio count = ", m_audioStream.pipelineResourceCount, ", video count = ", m_videoStream.pipelineResourceCount);
             av_packet_unref(&packet);
         } else if (res == AVERROR_EOF) {
             m_paused = true;

@@ -9,10 +9,17 @@ IAudioDecoder* IAudioDecoder::Create(unsigned int targetChannels, unsigned int t
 
 AudioDecoder::AudioDecoder(unsigned int targetChannels, unsigned int targetSampleRate)
     : m_targetChannels(targetChannels), m_targetSampleRate(targetSampleRate) {
-
+    m_pipelineReleaseCallback = std::make_shared<std::function<void()>>([&]() -> void {
+        ReleasePipelineAudioResource();
+    });
+    m_thread = std::thread(&AudioDecoder::ThreadLoop, this);
 }
 
 AudioDecoder::~AudioDecoder() {
+    Stop();
+    if (m_thread.joinable()) {
+        m_thread.join();
+    }
     std::lock_guard<std::mutex> lock(m_contextMutex);
     CleanUpContext();
 }
@@ -75,6 +82,101 @@ void AudioDecoder::Decode(const std::shared_ptr<IAVPacket> packet) {
         m_packetQueue.clear();
     }
     m_packetQueue.push_back(packet);
+    m_notifier.Notify();
+}
+
+void AudioDecoder::Start() {
+    m_pause = false;
+    m_notifier.Notify();
+}
+
+void AudioDecoder::Pause() {
+    m_pause = true;
+    m_notifier.Notify();
+}
+
+void AudioDecoder::Stop() {
+    m_stoped = true;
+    m_notifier.Notify();
+}
+
+void AudioDecoder::ThreadLoop() {
+    while (true) {
+        m_notifier.Wait(100);
+        if (m_stoped) {
+            break;
+        }
+        if (!m_pause && m_pipelineResourceCount > 0) {
+            DecodeAVPacket();
+        }
+    }
+    std::lock_guard<std::mutex> lock(m_packetQueueMutex);
+    m_packetQueue.clear();
+}
+
+void AudioDecoder::DecodeAVPacket() {
+    std::shared_ptr<IAVPacket> packet;
+    {
+        std::lock_guard<std::mutex> lock(m_packetQueueMutex);
+        if (m_packetQueue.empty()) {
+            return;
+        }
+        packet = m_packetQueue.front();
+        m_packetQueue.pop_front();
+    }
+    if (packet->avPacket == nullptr || avcodec_send_packet(m_codecContext, packet->avPacket) < 0) {
+        LogDebug("audio AVPacket is null or send packet fail");
+        return;
+    }
+    AVFrame* frame = av_frame_alloc();
+    if (frame == nullptr) {
+        LogDebug("audio frame is null");
+        return;
+    }
+    while (avcodec_receive_frame(m_codecContext, frame) >= 0) {
+        // 重采样逻辑
+        // 计算重采样后的样点数：样点数 = (原样点数 + 重采样器延迟) * 目标采样率 / 原采样率
+        int dst_nb_samples = av_rescale_rnd(
+            swr_get_delay(m_swrContext, m_codecContext->sample_rate) + frame->nb_samples,
+            m_targetSampleRate,
+            m_codecContext->sample_rate,
+            AV_ROUND_UP);
+        // 根据样点数计算分配的内存大小
+        int buffer_size = av_samples_get_buffer_size(nullptr, m_targetChannels, dst_nb_samples, AV_SAMPLE_FMT_S16, 1);
+        uint8_t* buffer = (uint8_t*)av_malloc(buffer_size);
+        // 执行重采样，成功才返回实际样点数
+        int res = swr_convert(m_swrContext, &buffer, dst_nb_samples, (const uint8_t**)frame->data, frame->nb_samples);
+        if (res < 0) {
+            LogDebug("swr convert fail, res = ", res);
+            av_free(buffer);
+            av_frame_free(&frame);
+            return;
+        }
+        // 转为自定义格式
+        std::shared_ptr<IAudioSamples> samples = std::make_shared<IAudioSamples>();
+        samples->sampleRate = m_targetSampleRate;
+        samples->channels = m_targetChannels;
+        samples->pts = frame->pts;
+        samples->duration = frame->pkt_duration;
+        samples->timeBaseNum = m_timeBase.num;
+        samples->timeBaseDen = m_timeBase.den;
+        samples->pcmData.assign((int16_t*)buffer, (int16_t*)(buffer + buffer_size));
+        samples->releaseCallback = m_pipelineReleaseCallback;
+
+        av_free(buffer);
+        --m_pipelineResourceCount;
+        // LogDebug("AudioDecoder audio count = ", m_pipelineResourceCount);
+        std::lock_guard<std::recursive_mutex> lock(m_listenerMutex);
+        if (m_listener) {
+            m_listener->OnNotifyAudioSamples(samples);
+        }
+    }
+    av_frame_free(&frame);
+}
+
+void AudioDecoder::ReleasePipelineAudioResource() {
+    ++m_pipelineResourceCount;
+    m_notifier.Notify();
 }
 
 void AudioDecoder::CleanUpContext() {
