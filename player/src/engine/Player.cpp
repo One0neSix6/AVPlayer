@@ -1,0 +1,87 @@
+#include "Player.h"
+
+namespace av {
+
+IPlayer* IPlayer::Create() {
+    return new Player();
+}
+
+Player::Player() {
+    m_fileReader = std::shared_ptr<IFileReader>(IFileReader::Create());
+    m_avSynchronizer = std::make_shared<AVSynchronizer>();
+    m_audioPipeline = std::shared_ptr<IAudioPipeline>(IAudioPipeline::Create());
+    m_videoPipeline = std::shared_ptr<IVideoPipeline>(IVideoPipeline::Create());
+
+    m_fileReader->SetListener(this);
+    m_avSynchronizer->SetListener(this);
+    m_audioPipeline->SetListener(this);
+    m_videoPipeline->SetListener(this);
+}
+
+Player::~Player() {
+    m_fileReader->Stop();
+
+    m_fileReader = nullptr;
+    m_avSynchronizer = nullptr;
+    m_audioPipeline = nullptr;
+    m_videoPipeline = nullptr;
+}
+
+bool Player::Open(const std::string& url) {
+    if (!m_fileReader) {
+        return false;
+    }
+    return m_fileReader->Open(url);
+}
+
+void Player::Play() {
+    if (!m_fileReader) {
+        return;
+    }
+    m_fileReader->Start();
+    m_playing = true;
+}
+
+void Player::Pause() {
+    if (!m_fileReader) {
+        return;
+    }
+    m_fileReader->Pause();
+    m_playing = false;
+}
+
+bool Player::IsPlaying() {
+    return m_playing;
+}
+
+void Player::OnFileReaderNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) {
+    if (m_avSynchronizer) {
+        m_avSynchronizer->NotifyAudioSamples(audioSamples);
+    }
+}
+
+void Player::OnFileReaderNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
+    if (m_avSynchronizer) {
+        m_avSynchronizer->NotifyVideoFrame(videoFrame);
+    }
+}
+
+void Player::OnAVSynchronizerNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) {
+    if (m_audioPipeline) {
+        m_audioPipeline->NotifyAudioSamples(audioSamples);
+    }
+}
+
+void Player::OnAVSynchronizerNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
+    if (m_videoPipeline) {
+        m_videoPipeline->NotifyVideoFrame(videoFrame);
+    }
+}
+
+void Player::OnAudioPipelineNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) {
+
+}
+
+void Player::OnVideoPipelineNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
+}
+}

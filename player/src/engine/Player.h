@@ -1,0 +1,54 @@
+#pragma once
+
+#include <memory>
+#include <atomic>
+
+#include "IPlayer.h"
+#include "interface/IFileReader.h"
+#include "AVSynchronizer.h"
+#include "interface/IAudioPipeline.h"
+#include "interface/IVideoPipeline.h"
+
+namespace av {
+
+class Player final : public IPlayer,
+                     public IFileReader::Listener,
+                     public AVSynchronizer::Listener,
+                     public IAudioPipeline::Listener,
+                     public IVideoPipeline::Listener {
+public:
+    Player();
+    ~Player() override;
+
+    // IPlayer
+    bool Open(const std::string& url) override;
+    void Play() override;
+    void Pause() override;
+
+    bool IsPlaying() override;
+
+    // IFileReader::Listener
+    void OnFileReaderNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) override;
+    void OnFileReaderNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) override;
+
+    // AVSynchronizer::Listener
+    void OnAVSynchronizerNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) override;
+    void OnAVSynchronizerNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) override;
+
+    // IAudioPipeline::Listener
+    void OnAudioPipelineNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) override;
+    // IVideoPipeline::Listener
+    void OnVideoPipelineNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) override;
+private:
+    // 文件读取（读取文件、获取原始音视频数据、解码、重采样/格式转换等处理）
+    std::shared_ptr<IFileReader> m_fileReader;
+    // 音画同步
+    std::shared_ptr<AVSynchronizer> m_avSynchronizer;
+    // 音视频处理管线，处理音画同步后的数据
+    std::shared_ptr<IAudioPipeline> m_audioPipeline;
+    std::shared_ptr<IVideoPipeline> m_videoPipeline;
+
+    std::atomic<bool> m_playing{false};
+};
+
+}
