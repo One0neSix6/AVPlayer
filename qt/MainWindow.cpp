@@ -12,6 +12,10 @@ MainWindow::MainWindow() {
     vbox->setContentsMargins(0, 0, 0, 0);
     setLayout(vbox);
 
+    // 添加播放器主界面
+    m_playerWidget = new PlayerWidget(this);
+    vbox->addWidget(m_playerWidget);
+
     // 添加进度条
     m_progressSlider = new QSlider(Qt::Horizontal, this);
     m_progressSlider->setRange(0, 1000);
@@ -19,6 +23,10 @@ MainWindow::MainWindow() {
     // 连接进度条的 sliderMoved 信号到自定义的槽函数
     connect(m_progressSlider, &QSlider::sliderMoved, this, &MainWindow::onSliderMoved);
     vbox->addWidget(m_progressSlider);
+
+    // 添加播放控件
+    m_controllerWidget = new ControllerWidget(this);
+    vbox->addWidget(m_controllerWidget);
 
     // 设置窗口最小尺寸
     setMinimumWidth(1280);
@@ -59,7 +67,4 @@ void MainWindow::mouseDoubleClickEvent(QMouseEvent* event) {
 
 void MainWindow::onSliderMoved(int value) {
     // 处理进度条滑动事件
-#ifdef DEBUG
-    std::cout << "[DEBUG]value = " << value << std::endl;
-#endif
 }

@@ -1,0 +1,102 @@
+#include "ControllerWidget.h"
+
+#include <iostream>
+
+#include <QFileDialog>
+#include <QHBoxLayout>
+#include <QPushButton>
+#include <QStandardPaths>
+
+ControllerWidget::ControllerWidget(QWidget* parent) : QWidget(parent) {
+    // 初始化导入按钮
+    m_buttonImport = new QPushButton("导入", this);
+    connect(m_buttonImport, &QPushButton::clicked, this, &ControllerWidget::onImportButtonClicked);
+
+    // 初始化播放按钮
+    m_buttonPlay = new QPushButton("播放", this);
+    connect(m_buttonPlay, &QPushButton::clicked, this, &ControllerWidget::onPlayButtonClicked);
+
+    // 初始化导出按钮
+    m_buttonExport = new QPushButton("录制", this);
+    connect(m_buttonExport, &QPushButton::clicked, this, &ControllerWidget::onExportButtonClicked);
+
+    // 初始化视频滤镜按钮 - 垂直翻转
+    m_buttonVideoFilterFlipVertical = new QPushButton("添加垂直翻转滤镜", this);
+    connect(m_buttonVideoFilterFlipVertical, &QPushButton::clicked, this,
+            &ControllerWidget::onVideoFilterFlipVerticalButtonClicked);
+
+    // 初始化视频滤镜按钮 - 灰度
+    m_buttonVideoFilterGray = new QPushButton("添加黑白滤镜", this);
+    connect(m_buttonVideoFilterGray, &QPushButton::clicked, this, &ControllerWidget::onVideoFilterGrayButtonClicked);
+
+    // 初始化视频滤镜按钮 - 反色
+    m_buttonVideoFilterInvert = new QPushButton("添加反色滤镜", this);
+    connect(m_buttonVideoFilterInvert, &QPushButton::clicked, this,
+            &ControllerWidget::onVideoFilterInvertButtonClicked);
+
+    // 布局设置
+    auto* layout = new QHBoxLayout(this);
+    layout->addWidget(m_buttonImport);
+    layout->addWidget(m_buttonPlay);
+    layout->addWidget(m_buttonExport);
+    layout->addStretch();
+    layout->addWidget(m_buttonVideoFilterFlipVertical);
+    layout->addWidget(m_buttonVideoFilterGray);
+    layout->addWidget(m_buttonVideoFilterInvert);
+    setLayout(layout);
+}
+
+void ControllerWidget::onImportButtonClicked() {
+    QString videoFilePath = QFileDialog::getOpenFileName(
+        nullptr, tr("打开视频文件"), QStandardPaths::writableLocation(QStandardPaths::HomeLocation),
+        "media files(*.avi *.mp4 *.mov)", nullptr, QFileDialog::DontUseNativeDialog);
+
+    if (videoFilePath.isEmpty()) {
+        return;
+    }
+
+    std::string videoFilePathStd = videoFilePath.toStdString();
+#ifdef DEBUG
+    std::cout << "videoFilePath: " << videoFilePathStd << std::endl;
+#endif
+}
+
+void ControllerWidget::onPlayButtonClicked() {
+    if (m_buttonPlay->text() == "播放") {
+        m_buttonPlay->setText("暂停");
+    } else {
+        m_buttonPlay->setText("播放");
+    }
+}
+
+void ControllerWidget::onExportButtonClicked() {
+    if (m_buttonExport->text() == "录制") {
+        m_buttonExport->setText("停止");
+    } else {
+        m_buttonExport->setText("录制");
+    }
+}
+
+void ControllerWidget::onVideoFilterFlipVerticalButtonClicked() {
+    if (m_buttonVideoFilterFlipVertical->text() == "添加垂直翻转滤镜") {
+        m_buttonVideoFilterFlipVertical->setText("移除垂直翻转滤镜");
+    } else {
+        m_buttonVideoFilterFlipVertical->setText("添加垂直翻转滤镜");
+    }
+}
+
+void ControllerWidget::onVideoFilterGrayButtonClicked() {
+    if (m_buttonVideoFilterGray->text() == "添加黑白滤镜") {
+        m_buttonVideoFilterGray->setText("移除黑白滤镜");
+    } else {
+        m_buttonVideoFilterGray->setText("添加黑白滤镜");
+    }
+}
+
+void ControllerWidget::onVideoFilterInvertButtonClicked() {
+    if (m_buttonVideoFilterInvert->text() == "添加反色滤镜") {
+        m_buttonVideoFilterInvert->setText("移除反色滤镜");
+    } else {
+        m_buttonVideoFilterInvert->setText("添加反色滤镜");
+    }
+}

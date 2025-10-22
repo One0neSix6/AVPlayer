@@ -1,10 +1,10 @@
 #pragma once
 
-#include <QLabel>
 #include <QMainWindow>
-#include <QOpenGLContext>
 #include <QSlider>
-#include <QSplitter>
+
+#include "ControllerWidget.h"
+#include "PlayerWidget.h"
 
 class MainWindow final : public QWidget {
     Q_OBJECT
@@ -20,5 +20,7 @@ protected:
 private slots:
     void onSliderMoved(int value);
 private:
+    PlayerWidget* m_playerWidget{nullptr};
+    ControllerWidget* m_controllerWidget{nullptr};
     QSlider* m_progressSlider{nullptr};
 };
