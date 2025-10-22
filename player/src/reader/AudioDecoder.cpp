@@ -13,6 +13,7 @@ AudioDecoder::AudioDecoder(unsigned int targetChannels, unsigned int targetSampl
         ReleasePipelineAudioResource();
     });
     m_thread = std::thread(&AudioDecoder::ThreadLoop, this);
+    LogDebug("AudioDecoder thread create success, threadId = ", m_thread.get_id());
 }
 
 AudioDecoder::~AudioDecoder() {

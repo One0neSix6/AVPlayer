@@ -1,9 +1,13 @@
 #pragma once
 
 #include "interface/IVideoDecoder.h"
+#include "utils/SyncNotifier.h"
 
 #include <mutex>
 #include <list>
+#include <thread>
+#include <functional>
+#include <atomic>
 
 extern "C" {
 #include "libavcodec/avcodec.h"
@@ -22,9 +26,16 @@ public:
     void SetStream(AVStream* stream) override;
     void Decode(std::shared_ptr<IAVPacket> packet) override;
 
+    void Start() override;
+    void Pause() override;
+    void Stop() override;
+
     int GetVideoWidth() override;
     int GetVideoHeight() override;
 private:
+    void ThreadLoop();
+    void DecodeAVPacket();
+    void ReleasePipelineVideoResource();
     void CleanUpContext();
 private:
     // 数据回调
@@ -40,6 +51,16 @@ private:
     // AVPacket 队列
     std::list<std::shared_ptr<IAVPacket>> m_packetQueue;
     std::mutex m_packetQueueMutex;
+
+    std::thread m_thread;
+    SyncNotifier m_notifier;
+
+    // 缓冲区相关
+    std::atomic<int> m_pipelineResourceCount{3}; // 可用缓冲区大小
+    std::shared_ptr<std::function<void()>> m_pipelineReleaseCallback;
+
+    std::atomic<bool> m_pause{true};
+    std::atomic<bool> m_stoped{false};
 };
 
 }

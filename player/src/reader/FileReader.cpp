@@ -51,6 +51,9 @@ void FileReader::Start() {
     if (m_audioDecoder) {
         m_audioDecoder->Start();
     }
+    if (m_videoDecoder) {
+        m_videoDecoder->Start();
+    }
 }
 
 void FileReader::Pause() {
@@ -60,6 +63,9 @@ void FileReader::Pause() {
     if (m_audioDecoder) {
         m_audioDecoder->Pause();
     }
+    if (m_videoDecoder) {
+        m_videoDecoder->Pause();
+    }
 }
 
 void FileReader::Stop() {
@@ -68,6 +74,9 @@ void FileReader::Stop() {
     }
     if (m_audioDecoder) {
         m_audioDecoder->Stop();
+    }
+    if (m_videoDecoder) {
+        m_videoDecoder->Stop();
     }
 }
 
@@ -112,6 +121,7 @@ void FileReader::OnNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSample
 }
 
 void FileReader::OnNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
+    // LogDebug("OnNotifyVideoFrame call");
     std::lock_guard<std::recursive_mutex> lock(m_listenerMutex);
     if (m_listener) {
         m_listener->OnFileReaderNotifyVideoFrame(videoFrame);

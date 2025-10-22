@@ -25,6 +25,10 @@ struct IVideoDecoder {
     virtual void SetStream(AVStream* stream) = 0;
     virtual void Decode(std::shared_ptr<IAVPacket> packet) = 0;
 
+    virtual void Start() = 0;
+    virtual void Pause() = 0;
+    virtual void Stop() = 0;
+
     virtual int GetVideoWidth() = 0;
     virtual int GetVideoHeight() = 0;
 };
