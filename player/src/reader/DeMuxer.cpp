@@ -8,7 +8,7 @@ namespace av {
     }
 
     DeMuxer::DeMuxer() {
-        LogDebug("DeMuxer::DeMuxer()");
+        // LogDebug("DeMuxer::DeMuxer()");
         m_audioStream.pipelineReleaseCallback = std::make_shared<std::function<void()>>([&]() -> void {
             ReleaseAudioPiplineResource();
         });
@@ -20,7 +20,7 @@ namespace av {
     }
 
     DeMuxer::~DeMuxer() {
-        LogDebug("DeMuxer::~DeMuxer()");
+        // LogDebug("DeMuxer::~DeMuxer()");
         Stop();
         if (m_thread.joinable()) {
             m_thread.join();
@@ -38,7 +38,7 @@ namespace av {
 
     bool DeMuxer::Open(const std::string& url) {
         std::lock_guard<std::mutex> lock(m_formatMutex);
-        LogDebug("DeMuxer::Open, url = ", url);
+        // LogDebug("DeMuxer::Open, url = ", url);
         if (avformat_open_input(&m_formatCtx, url.c_str(), nullptr, nullptr) < 0) {
             LogDebug("open input fail");
             return false;
@@ -95,7 +95,7 @@ namespace av {
                 }
             }
         }
-        LogDebug("DeMuxer ThreadLoop end");
+        // LogDebug("DeMuxer ThreadLoop end");
     }
 
     bool DeMuxer::ReadAndSendPacket() {
@@ -127,7 +127,7 @@ namespace av {
             av_packet_unref(&packet);
         } else if (res == AVERROR_EOF) {
             m_paused = true;
-            LogDebug("ReadAndSendPacket , res = EOF");
+            // LogDebug("ReadAndSendPacket , res = EOF");
         } else {
             LogDebug("ReadAndSendPacket error, res = ", res);
             return false;

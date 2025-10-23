@@ -1,5 +1,7 @@
 #include "Player.h"
 
+#include "test/debug.h"
+
 namespace av {
 
 IPlayer* IPlayer::Create() {
@@ -67,6 +69,7 @@ void Player::OnFileReaderNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFram
 }
 
 void Player::OnAVSynchronizerNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) {
+    // LogDebug("OnAVSynchronizerNotifyAudioSamples");
     if (m_audioPipeline) {
         m_audioPipeline->NotifyAudioSamples(audioSamples);
     }
@@ -83,5 +86,6 @@ void Player::OnAudioPipelineNotifyAudioSamples(std::shared_ptr<IAudioSamples> au
 }
 
 void Player::OnVideoPipelineNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
+
 }
 }

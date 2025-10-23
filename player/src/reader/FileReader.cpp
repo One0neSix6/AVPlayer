@@ -5,12 +5,12 @@
 namespace av {
 
 IFileReader* IFileReader::Create() {
-    LogDebug("IFileReader::Create()");
+    // LogDebug("IFileReader::Create()");
     return new FileReader();
 }
 
 FileReader::FileReader() {
-    LogDebug("FileReader::FileReader()");
+    // LogDebug("FileReader::FileReader()");
     m_deMuxer = std::shared_ptr<IDeMuxer>(IDeMuxer::Create());
 
     m_audioDecoder = std::shared_ptr<IAudioDecoder>(IAudioDecoder::Create(2, 44100));
@@ -22,7 +22,7 @@ FileReader::FileReader() {
 }
 
 FileReader::~FileReader() {
-    LogDebug("FileReader::~FileReader()");
+    // LogDebug("FileReader::~FileReader()");
     if (m_deMuxer) {
         m_deMuxer->Pause();
     }
@@ -37,7 +37,7 @@ void FileReader::SetListener(IFileReader::Listener* listener) {
 }
 
 bool FileReader::Open(const std::string& url) {
-    LogDebug("FileReader::Open()");
+    // LogDebug("FileReader::Open()");
     if (!m_deMuxer) {
         return false;
     }
