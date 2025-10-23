@@ -8,6 +8,7 @@
 #include "AVSynchronizer.h"
 #include "interface/IAudioPipeline.h"
 #include "interface/IVideoPipeline.h"
+#include "interface/IAudioSpeaker.h"
 
 namespace av {
 
@@ -47,6 +48,8 @@ private:
     // 音视频处理管线，处理音画同步后的数据
     std::shared_ptr<IAudioPipeline> m_audioPipeline;
     std::shared_ptr<IVideoPipeline> m_videoPipeline;
+    // 音频播放器
+    std::shared_ptr<IAudioSpeaker> m_audioSpeaker;
 
     std::atomic<bool> m_playing{false};
 };

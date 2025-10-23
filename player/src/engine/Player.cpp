@@ -13,6 +13,7 @@ Player::Player() {
     m_avSynchronizer = std::make_shared<AVSynchronizer>();
     m_audioPipeline = std::shared_ptr<IAudioPipeline>(IAudioPipeline::Create());
     m_videoPipeline = std::shared_ptr<IVideoPipeline>(IVideoPipeline::Create());
+    m_audioSpeaker = std::shared_ptr<IAudioSpeaker>(IAudioSpeaker::Create(2, 44100));
 
     m_fileReader->SetListener(this);
     m_avSynchronizer->SetListener(this);
@@ -22,11 +23,13 @@ Player::Player() {
 
 Player::~Player() {
     m_fileReader->Stop();
+    m_audioSpeaker->Stop();
 
     m_fileReader = nullptr;
     m_avSynchronizer = nullptr;
     m_audioPipeline = nullptr;
     m_videoPipeline = nullptr;
+    m_audioSpeaker = nullptr;
 }
 
 bool Player::Open(const std::string& url) {
@@ -82,7 +85,9 @@ void Player::OnAVSynchronizerNotifyVideoFrame(std::shared_ptr<IVideoFrame> video
 }
 
 void Player::OnAudioPipelineNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) {
-
+    if (m_audioSpeaker) {
+        m_audioSpeaker->PlayAudioSamples(audioSamples);
+    }
 }
 
 void Player::OnVideoPipelineNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {

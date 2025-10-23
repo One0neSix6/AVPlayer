@@ -15,7 +15,7 @@ public:
     void NotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) override;
 private:
     IAudioPipeline::Listener* m_listener{nullptr};
-    std::recursive_mutex m_listenerMutex;
+    std::mutex m_listenerMutex;
 };
 
 }
