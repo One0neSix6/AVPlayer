@@ -83,6 +83,14 @@ namespace av {
         m_notifier.Notify();
     }
 
+    double DeMuxer::GetDuration() {
+        std::lock_guard<std::mutex> lock(m_formatMutex);
+        if (!m_formatCtx) {
+            return 0;
+        }
+        return static_cast<double>(m_formatCtx->duration / AV_TIME_BASE);
+    }
+
     void DeMuxer::ThreadLoop() {
         while (true) {
             m_notifier.Wait(100);

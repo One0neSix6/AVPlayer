@@ -30,6 +30,8 @@ struct IFileReader {
 
     virtual int GetVideoWidth() = 0;
     virtual int GetVideoHeight() = 0;
+
+    virtual double GetDuration() = 0;
 };
 
 }

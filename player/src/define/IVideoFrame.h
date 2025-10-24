@@ -4,7 +4,6 @@
 #include <memory>
 #include <functional>
 
-#include "IGLContext.h"
 #include "BaseDef.h"
 
 namespace av {
@@ -30,8 +29,8 @@ namespace av {
             }
         }
 
-        float getTimeStamp() const {
-            return pts * 1.0f * timeBaseNum / timeBaseDen;
+        double getTimeStamp() const {
+            return pts * 1.0 * timeBaseNum / timeBaseDen;
         }
     };
 }

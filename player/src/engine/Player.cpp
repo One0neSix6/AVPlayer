@@ -87,12 +87,28 @@ void Player::OnAVSynchronizerNotifyVideoFrame(std::shared_ptr<IVideoFrame> video
 }
 
 void Player::OnAudioPipelineNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) {
+    if (!audioSamples) {
+        return;
+    }
     if (m_audioSpeaker) {
         m_audioSpeaker->PlayAudioSamples(audioSamples);
+    }
+    {
+        std::lock_guard<std::mutex> lock(m_playbackListenerMutex);
+        if (m_playbackListener) {
+            LogDebug(audioSamples->getTimeStamp(), " ", m_fileReader->GetDuration());
+            m_playbackListener->NotifyPlaybackTimeChange(audioSamples->getTimeStamp(), m_fileReader->GetDuration());
+        }
     }
 }
 
 void Player::OnVideoPipelineNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
 
 }
+
+void Player::SetPlaybackListener(std::shared_ptr<IPlaybackListener> listener) {
+    std::lock_guard<std::mutex> lock(m_playbackListenerMutex);
+    m_playbackListener = listener;
+}
+
 }

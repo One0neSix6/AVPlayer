@@ -88,6 +88,10 @@ int FileReader::GetVideoHeight() {
     return m_videoDecoder ? m_videoDecoder->GetVideoHeight() : 0;
 }
 
+double FileReader::GetDuration() {
+    return m_deMuxer ? m_deMuxer->GetDuration() : 0;
+}
+
 void FileReader::OnNotifyAudioStream(AVStream* audioStream) {
     if (m_audioDecoder) {
         m_audioDecoder->SetStream(audioStream);

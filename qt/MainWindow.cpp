@@ -6,8 +6,16 @@
 #include <QDebug>
 #include <QVBoxLayout>
 
+// PlayBackListener
+MainWindow::PlayBackListener::PlayBackListener(MainWindow* mainWindow): m_mainWindow(mainWindow) {}
+MainWindow::PlayBackListener::~PlayBackListener() = default;
+void MainWindow::PlayBackListener::NotifyPlaybackTimeChange(double timestamp, double duration) {
+    m_mainWindow->m_progressSlider->setValue(static_cast<int>(timestamp / duration * 1000));
+}
+
 MainWindow::MainWindow() {
     m_player = std::shared_ptr<av::IPlayer>(av::IPlayer::Create());
+    m_player->SetPlaybackListener(std::make_shared<PlayBackListener>(this));
 
     // 设置布局
     auto vbox = new QVBoxLayout();

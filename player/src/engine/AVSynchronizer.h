@@ -35,9 +35,9 @@ private:
 private:
     // 存储上一帧音视频数据的时间戳，用于同步，目前同步策略以音频的时间戳为基准，视频去同步音频。
     struct StreamInfo {
-        float currentTimeStamp{0.0f};
+        double currentTimeStamp{0.0};
         void Reset() {
-            currentTimeStamp = 0.0f;
+            currentTimeStamp = 0.0;
         }
     };
 

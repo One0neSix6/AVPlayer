@@ -85,7 +85,7 @@ void AVSynchronizer::Synchronize() {
     // 处理视频数据
     while (!m_videoQueue.empty()) {
         auto cur = m_videoQueue.front();
-        float diff = m_audioStreamInfo.currentTimeStamp - cur->getTimeStamp();
+        double diff = m_audioStreamInfo.currentTimeStamp - cur->getTimeStamp();
 
         if (diff > syncThreshold) {
             // 视频落后太多，不断处理视频数据，直到时间差在可控范围内

@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <atomic>
+#include <mutex>
 
 #include "IPlayer.h"
 #include "interface/IFileReader.h"
@@ -9,6 +10,7 @@
 #include "interface/IAudioPipeline.h"
 #include "interface/IVideoPipeline.h"
 #include "interface/IAudioSpeaker.h"
+#include "IPlaybackListener.h"
 
 namespace av {
 
@@ -40,6 +42,8 @@ public:
     void OnAudioPipelineNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) override;
     // IVideoPipeline::Listener
     void OnVideoPipelineNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) override;
+
+    void SetPlaybackListener(std::shared_ptr<IPlaybackListener> listener) override;
 private:
     // 文件读取（读取文件、获取原始音视频数据、解码、重采样/格式转换等处理）
     std::shared_ptr<IFileReader> m_fileReader;
@@ -50,6 +54,9 @@ private:
     std::shared_ptr<IVideoPipeline> m_videoPipeline;
     // 音频播放器
     std::shared_ptr<IAudioSpeaker> m_audioSpeaker;
+    // 播放器回调
+    std::shared_ptr<IPlaybackListener> m_playbackListener;
+    std::mutex m_playbackListenerMutex;
 
     std::atomic<bool> m_playing{false};
 };

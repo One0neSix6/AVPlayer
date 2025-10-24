@@ -27,6 +27,8 @@ public:
 
     int GetVideoWidth() override;
     int GetVideoHeight() override;
+
+    double GetDuration() override;
 private:
     // IDeMuxer::Listener
     void OnNotifyAudioStream(AVStream* audioStream) override;

@@ -23,6 +23,15 @@ protected:
 private slots:
     void onSliderMoved(int value);
 private:
+    class PlayBackListener final : public av::IPlaybackListener {
+    public:
+        explicit PlayBackListener(MainWindow* mainWindow);
+        ~PlayBackListener() override;
+        void NotifyPlaybackTimeChange(double timestamp, double duration) override;
+    private:
+        MainWindow* m_mainWindow{nullptr};
+    };
+
     PlayerWidget* m_playerWidget{nullptr};
     ControllerWidget* m_controllerWidget{nullptr};
     QSlider* m_progressSlider{nullptr};

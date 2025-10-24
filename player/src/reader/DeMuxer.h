@@ -23,6 +23,8 @@ public:
     void Start() override;
     void Pause() override;
     void Stop() override;
+
+    double GetDuration() override;
 private:
     struct StreamInfo {
         int index{-1};

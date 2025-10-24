@@ -32,11 +32,6 @@ AudioSpeaker::AudioSpeaker(const unsigned int channels, const unsigned int sampl
 
     QIODevice::open(QIODevice::ReadOnly);
     m_audioSink->start(this);
-    qDebug() << "QIODevice isOpen: " << isOpen() << ", isReadable: " << isReadable();
-
-    connect(m_audioSink, &QAudioSink::stateChanged, [this](QAudio::State state){
-        qDebug() << "AudioSink State changed:" << state;
-    });
 }
 
 AudioSpeaker::~AudioSpeaker() {
@@ -63,6 +58,9 @@ void AudioSpeaker::Play() {
     }
 
     m_audioSink->setVolume(m_savedVolume);
+    if (m_audioSink->state() != QAudio::StoppedState) {
+        m_audioSink->stop();  // 确保完全停止
+    }
     m_audioSink->resume();
     m_paused = false;
     emit readyRead();
