@@ -4,7 +4,7 @@
 #include <fstream>
 #include <filesystem>
 
-#include "interface/IAudioPipeline.h"
+#include "../interface/IAudioPipeline.h"
 
 namespace av {
 

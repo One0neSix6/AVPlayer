@@ -2,7 +2,7 @@
 
 #include <mutex>
 
-#include "interface/IVideoPipeline.h"
+#include "../interface/IVideoPipeline.h"
 
 namespace av {
 

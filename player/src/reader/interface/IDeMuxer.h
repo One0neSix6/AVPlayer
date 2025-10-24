@@ -2,7 +2,7 @@
 
 #include <string>
 
-#include "define/IAVPacket.h"
+#include "../define/IAVPacket.h"
 
 extern "C" {
 #include "libavformat/avformat.h"

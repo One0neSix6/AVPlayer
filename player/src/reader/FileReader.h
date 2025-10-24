@@ -1,7 +1,7 @@
 #pragma once
 
-#include "interface/IFileReader.h"
-#include "reader/interface/IDeMuxer.h"
+#include "../interface/IFileReader.h"
+#include "../reader/interface/IDeMuxer.h"
 #include "interface/IAudioDecoder.h"
 #include "interface/IVideoDecoder.h"
 

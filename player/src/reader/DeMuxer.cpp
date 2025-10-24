@@ -1,6 +1,6 @@
 #include "DeMuxer.h"
 
-#include "test/debug.h"
+#include "../test/debug.h"
 
 namespace av {
     IDeMuxer* IDeMuxer::Create() {

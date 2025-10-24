@@ -2,7 +2,7 @@
 
 #include <memory>
 
-#include "define/IAudioSamples.h"
+#include "../define/IAudioSamples.h"
 
 namespace av {
 

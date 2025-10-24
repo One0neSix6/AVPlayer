@@ -2,7 +2,7 @@
 
 #include <memory>
 
-#include "define/IVideoFrame.h"
+#include "../define/IVideoFrame.h"
 
 namespace av {
 

@@ -1,6 +1,6 @@
 #include "FileReader.h"
 
-#include "test/debug.h"
+#include "../test/debug.h"
 
 namespace av {
 

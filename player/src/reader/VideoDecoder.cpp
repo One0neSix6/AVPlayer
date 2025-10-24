@@ -1,6 +1,6 @@
 #include "VideoDecoder.h"
 
-#include "test/debug.h"
+#include "../test/debug.h"
 
 extern "C" {
 #include "libavutil/imgutils.h"

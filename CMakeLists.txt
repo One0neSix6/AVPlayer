@@ -39,20 +39,16 @@ find_package(glm CONFIG REQUIRED)
 include_directories(
         ${ffmpeg_INCLUDE_DIRS}
         ${stb_INCLUDE_DIRS}
-        ${CMAKE_CURRENT_SOURCE_DIR}/qt
-        ${CMAKE_CURRENT_SOURCE_DIR}/qt/ui
+        ${Qt6_INCLUDES}
+        ${Qt6OpenGL_INCLUDE_DIRS}
+        ${Qt6OpenGLWidgets_INCLUDE_DIRS}
+        ${Qt6Multimedia_INCLUDE_DIRS}
         ${CMAKE_CURRENT_SOURCE_DIR}/player/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/player/qt
 )
 
 # 添加头文件路径
 set(INCLUDE_DIRS
         ${CMAKE_CURRENT_SOURCE_DIR}/player/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/player/src
-        ${Qt6_INCLUDES}
-        ${Qt6OpenGL_INCLUDE_DIRS}
-        ${Qt6OpenGLWidgets_INCLUDE_DIRS}
-        ${Qt6Multimedia_INCLUDE_DIRS}
 )
 
 # 拷贝资源文件

@@ -10,7 +10,7 @@
 #include <QAudioSink>
 #include <QAudioFormat>
 
-#include "interface/IAudioSpeaker.h"
+#include "../interface/IAudioSpeaker.h"
 
 namespace av {
 

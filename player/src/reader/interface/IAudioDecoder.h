@@ -2,8 +2,8 @@
 
 #include <memory>
 
-#include "define/IAudioSamples.h"
-#include "define/IAVPacket.h"
+#include "../define/IAudioSamples.h"
+#include "../define/IAVPacket.h"
 
 extern "C" {
 #include "libavformat/avformat.h"

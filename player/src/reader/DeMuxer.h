@@ -1,7 +1,7 @@
 #pragma once
 
 #include "interface/IDeMuxer.h"
-#include "utils/SyncNotifier.h"
+#include "../utils/SyncNotifier.h"
 
 #include <mutex>
 #include <atomic>

@@ -7,7 +7,7 @@
 #include <atomic>
 
 #include "interface/IAudioDecoder.h"
-#include "utils/SyncNotifier.h"
+#include "../utils/SyncNotifier.h"
 
 extern "C" {
 #include "libavcodec/avcodec.h"
