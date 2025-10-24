@@ -7,7 +7,7 @@
 #include <QPushButton>
 #include <QStandardPaths>
 
-ControllerWidget::ControllerWidget(QWidget* parent) : QWidget(parent) {
+ControllerWidget::ControllerWidget(QWidget* parent, std::shared_ptr<av::IPlayer> player) : QWidget(parent), m_player(player) {
     // 初始化导入按钮
     m_buttonImport = new QPushButton("导入", this);
     connect(m_buttonImport, &QPushButton::clicked, this, &ControllerWidget::onImportButtonClicked);
@@ -47,6 +47,9 @@ ControllerWidget::ControllerWidget(QWidget* parent) : QWidget(parent) {
 }
 
 void ControllerWidget::onImportButtonClicked() {
+    if (!m_player) {
+        return;
+    }
     QString videoFilePath = QFileDialog::getOpenFileName(
         nullptr, tr("打开视频文件"), QStandardPaths::writableLocation(QStandardPaths::HomeLocation),
         "media files(*.avi *.mp4 *.mov)", nullptr, QFileDialog::DontUseNativeDialog);
@@ -59,13 +62,19 @@ void ControllerWidget::onImportButtonClicked() {
 #ifdef DEBUG
     std::cout << "videoFilePath: " << videoFilePathStd << std::endl;
 #endif
+    m_player->Open(videoFilePathStd);
 }
 
 void ControllerWidget::onPlayButtonClicked() {
-    if (m_buttonPlay->text() == "播放") {
-        m_buttonPlay->setText("暂停");
-    } else {
+    if (!m_player) {
+        return;
+    }
+    if (m_player->IsPlaying()) {
+        m_player->Pause();
         m_buttonPlay->setText("播放");
+    } else {
+        m_player->Play();
+        m_buttonPlay->setText("暂停");
     }
 }
 

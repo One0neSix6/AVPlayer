@@ -7,9 +7,15 @@ IAudioPipeline* IAudioPipeline::Create() {
 }
 
 AudioPipeline::AudioPipeline() {
+    const std::string filePath = "Debug/audio.pcm";
+    if (std::filesystem::exists(filePath)) {
+        std::filesystem::remove(filePath);
+    }
+    m_pcmFile.open(filePath, std::ios::out | std::ios::binary | std::ios::app);
 }
 
 AudioPipeline::~AudioPipeline() {
+    m_pcmFile.close();
 }
 
 void AudioPipeline::SetListener(IAudioPipeline::Listener* listener) {
@@ -18,11 +24,15 @@ void AudioPipeline::SetListener(IAudioPipeline::Listener* listener) {
 }
 
 void AudioPipeline::NotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) {
+    if (!audioSamples) {
+        return;
+    }
     // 这里可以加音频处理逻辑、回声消除、自动增益、混音等
     std::lock_guard<std::mutex> lock(m_listenerMutex);
     if (m_listener) {
         m_listener->OnAudioPipelineNotifyAudioSamples(audioSamples);
     }
+    m_pcmFile.write(reinterpret_cast<const char*>(audioSamples->pcmData.data()), audioSamples->pcmData.size() * sizeof(int16_t));
 }
 
 }

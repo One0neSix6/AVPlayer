@@ -4,10 +4,12 @@
 #include <QPushButton>
 #include <QWidget>
 
+#include "IPlayer.h"
+
 class ControllerWidget final : public QWidget {
     Q_OBJECT
 public:
-    explicit ControllerWidget(QWidget* parent);
+    explicit ControllerWidget(QWidget* parent, std::shared_ptr<av::IPlayer> player);
     ~ControllerWidget() override = default;
 private slots:
     void onImportButtonClicked();
@@ -23,4 +25,6 @@ private:
     QPushButton* m_buttonVideoFilterFlipVertical{nullptr};
     QPushButton* m_buttonVideoFilterGray{nullptr};
     QPushButton* m_buttonVideoFilterInvert{nullptr};
+
+    std::shared_ptr<av::IPlayer> m_player;
 };

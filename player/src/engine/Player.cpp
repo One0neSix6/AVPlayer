@@ -44,6 +44,7 @@ void Player::Play() {
         return;
     }
     m_fileReader->Start();
+    m_audioSpeaker->Play();
     m_playing = true;
 }
 
@@ -52,6 +53,7 @@ void Player::Pause() {
         return;
     }
     m_fileReader->Pause();
+    m_audioSpeaker->Pause();
     m_playing = false;
 }
 

@@ -3,10 +3,12 @@
 #include <iostream>
 
 #include <QApplication>
-#include <QSplitter>
+#include <QDebug>
 #include <QVBoxLayout>
 
 MainWindow::MainWindow() {
+    m_player = std::shared_ptr<av::IPlayer>(av::IPlayer::Create());
+
     // 设置布局
     auto vbox = new QVBoxLayout();
     vbox->setContentsMargins(0, 0, 0, 0);
@@ -25,7 +27,7 @@ MainWindow::MainWindow() {
     vbox->addWidget(m_progressSlider);
 
     // 添加播放控件
-    m_controllerWidget = new ControllerWidget(this);
+    m_controllerWidget = new ControllerWidget(this, m_player);
     vbox->addWidget(m_controllerWidget);
 
     // 设置窗口最小尺寸

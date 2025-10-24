@@ -1,10 +1,13 @@
 #pragma once
 
+#include <memory>
+
 #include <QMainWindow>
 #include <QSlider>
 
 #include "ControllerWidget.h"
 #include "PlayerWidget.h"
+#include "IPlayer.h"
 
 class MainWindow final : public QWidget {
     Q_OBJECT
@@ -23,4 +26,6 @@ private:
     PlayerWidget* m_playerWidget{nullptr};
     ControllerWidget* m_controllerWidget{nullptr};
     QSlider* m_progressSlider{nullptr};
+
+    std::shared_ptr<av::IPlayer> m_player;
 };

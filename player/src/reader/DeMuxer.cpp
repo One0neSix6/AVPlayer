@@ -117,7 +117,7 @@ namespace av {
                 auto avPacket = std::make_shared<IAVPacket>(av_packet_clone(&packet));
                 avPacket->releaseCallback = m_audioStream.pipelineReleaseCallback;
                 m_listener->OnNotifyAudioPacket(avPacket);
-            } else {
+            } else if (packet.stream_index == m_videoStream.index) {
                 --m_videoStream.pipelineResourceCount;
                 auto avPacket = std::make_shared<IAVPacket>(av_packet_clone(&packet));
                 avPacket->releaseCallback = m_videoStream.pipelineReleaseCallback;

@@ -1,6 +1,8 @@
 #pragma once
 
 #include <mutex>
+#include <fstream>
+#include <filesystem>
 
 #include "interface/IAudioPipeline.h"
 
@@ -16,6 +18,8 @@ public:
 private:
     IAudioPipeline::Listener* m_listener{nullptr};
     std::mutex m_listenerMutex;
+
+    std::ofstream m_pcmFile;
 };
 
 }
