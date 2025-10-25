@@ -1,21 +1,39 @@
 #pragma once
 
 #include <mutex>
+#include <thread>
+#include <list>
+#include <atomic>
 
 #include "../interface/IVideoPipeline.h"
+#include "../utils/SyncNotifier.h"
+#include "GLContext.h"
 
 namespace av {
 
 class VideoPipeline : public IVideoPipeline {
 public:
-    VideoPipeline();
+    VideoPipeline(GLContext& glContext);
     ~VideoPipeline() override;
 
     void SetListener(IVideoPipeline::Listener* listener) override;
     void NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) override;
+    void Stop() override;
+private:
+    void ThreadLoop();
+    void PrepareVideoFrame(std::shared_ptr<IVideoFrame> frame);
 private:
     std::recursive_mutex m_listenerMutex;
     IVideoPipeline::Listener* m_listener;
+
+    SyncNotifier m_notifier;
+    std::thread m_thread;
+
+    std::list<std::shared_ptr<IVideoFrame>> m_queue;
+    std::mutex m_queueMutex;
+    std::atomic<bool> m_stoped{false};
+
+    GLContext m_glContext;
 };
 
 }

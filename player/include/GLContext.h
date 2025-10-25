@@ -1,7 +1,8 @@
 #pragma once
 
-#include <QOffscreenSurface>
 #include <QOpenGLContext>
+#include <QOffscreenSurface>
+#include <QOpenGLExtraFunctions>
 
 namespace av {
 

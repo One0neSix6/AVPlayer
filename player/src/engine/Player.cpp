@@ -15,7 +15,7 @@ Player::Player(const GLContext& glContext) : m_glContext(glContext) {
     m_fileReader = std::shared_ptr<IFileReader>(IFileReader::Create());
     m_avSynchronizer = std::make_shared<AVSynchronizer>(m_glContext);
     m_audioPipeline = std::shared_ptr<IAudioPipeline>(IAudioPipeline::Create());
-    m_videoPipeline = std::shared_ptr<IVideoPipeline>(IVideoPipeline::Create());
+    m_videoPipeline = std::shared_ptr<IVideoPipeline>(IVideoPipeline::Create(m_glContext));
     m_audioSpeaker = std::shared_ptr<IAudioSpeaker>(IAudioSpeaker::Create(2, 44100));
 
     m_fileReader->SetListener(this);
@@ -27,12 +27,14 @@ Player::Player(const GLContext& glContext) : m_glContext(glContext) {
 Player::~Player() {
     m_fileReader->Stop();
     m_audioSpeaker->Stop();
+    m_videoPipeline->Stop();
 
     m_fileReader = nullptr;
     m_avSynchronizer = nullptr;
     m_audioPipeline = nullptr;
     m_videoPipeline = nullptr;
     m_audioSpeaker = nullptr;
+    m_videoDisplayView = nullptr;
 }
 
 bool Player::Open(const std::string& url) {

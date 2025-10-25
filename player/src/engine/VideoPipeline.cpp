@@ -1,16 +1,20 @@
 #include "VideoPipeline.h"
 
+#include "../test/debug.h"
+
 namespace av {
 
-IVideoPipeline* IVideoPipeline::Create() {
-    return new VideoPipeline();
+IVideoPipeline* IVideoPipeline::Create(GLContext& glContext) {
+    return new VideoPipeline(glContext);
 }
 
-VideoPipeline::VideoPipeline() {
+VideoPipeline::VideoPipeline(GLContext& glContext) : m_glContext(glContext) {
+    m_thread = std::thread(&VideoPipeline::ThreadLoop, this);
+    LogDebug("VideoPipeline thread create success, threadId = ", m_thread.get_id());
 }
 
 VideoPipeline::~VideoPipeline() {
-
+    VideoPipeline::Stop();
 }
 
 void VideoPipeline::SetListener(IVideoPipeline::Listener* listener) {
@@ -19,7 +23,66 @@ void VideoPipeline::SetListener(IVideoPipeline::Listener* listener) {
 }
 
 void VideoPipeline::NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
-
+    if (!videoFrame) {
+        return;
+    }
+    {
+        std::lock_guard<std::mutex> lock(m_queueMutex);
+        m_queue.push_back(videoFrame);
+    }
+    m_notifier.Notify();
 }
 
+void VideoPipeline::Stop() {
+    {
+        std::lock_guard<std::mutex> lock(m_queueMutex);
+        m_stoped = true;
+    }
+    m_notifier.Notify();
+    if (m_thread.joinable()) {
+        m_thread.join();
+    }
+}
+
+void VideoPipeline::ThreadLoop() {
+    m_glContext.Initialize();
+    m_glContext.MakeCurrent();
+
+    QOpenGLExtraFunctions* f = QOpenGLContext::currentContext()->extraFunctions();
+    f->initializeOpenGLFunctions();
+
+    while (true) {
+        m_notifier.Wait();
+        if (m_stoped) {
+            break;
+        }
+        if (!m_queue.empty()) {
+            std::shared_ptr<IVideoFrame> frame = m_queue.front();
+            m_queue.pop_front();
+            PrepareVideoFrame(frame);
+            f->glFinish();
+            std::lock_guard<std::recursive_mutex> lock(m_listenerMutex);
+            if (m_listener) {
+                m_listener->OnVideoPipelineNotifyVideoFrame(frame);
+            }
+        }
+    }
+    {
+        std::lock_guard<std::mutex> lock(m_queueMutex);
+        m_queue.clear();
+    }
+
+    m_glContext.DoneCurrent();
+    m_glContext.Destroy();
+}
+
+void VideoPipeline::PrepareVideoFrame(std::shared_ptr<IVideoFrame> frame) {
+    QOpenGLExtraFunctions* f = QOpenGLContext::currentContext()->extraFunctions();
+    f->glGenTextures(1, &frame->textureId);
+    f->glBindTexture(GL_TEXTURE_2D, frame->textureId);
+    f->glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA,
+        frame->width, frame->height, 0, GL_RGBA, GL_UNSIGNED_BYTE, frame->data.data());
+    f->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    f->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+}
 }
