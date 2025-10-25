@@ -13,8 +13,8 @@ void MainWindow::PlayBackListener::NotifyPlaybackTimeChange(double timestamp, do
     m_mainWindow->m_progressSlider->setValue(static_cast<int>(timestamp / duration * 1000));
 }
 
-MainWindow::MainWindow() {
-    m_player = std::shared_ptr<av::IPlayer>(av::IPlayer::Create());
+MainWindow::MainWindow() : m_sharedContext(av::GLContext(QOpenGLContext::globalShareContext())) {
+    m_player = std::shared_ptr<av::IPlayer>(av::IPlayer::Create(m_sharedContext));
     m_player->SetPlaybackListener(std::make_shared<PlayBackListener>(this));
 
     // 设置布局
@@ -23,7 +23,7 @@ MainWindow::MainWindow() {
     setLayout(vbox);
 
     // 添加播放器主界面
-    m_playerWidget = new PlayerWidget(this);
+    m_playerWidget = new PlayerWidget(this, m_player);
     vbox->addWidget(m_playerWidget);
 
     // 添加进度条

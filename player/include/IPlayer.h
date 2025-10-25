@@ -4,15 +4,18 @@
 #include <memory>
 
 #include "IPlaybackListener.h"
+#include "GLContext.h"
+#include "IVideoDisplayView.h"
 
 namespace av {
 
 struct IPlayer {
-    static IPlayer* Create();
+    static IPlayer* Create(GLContext glContext);
 
     virtual ~IPlayer() = default;
 
     virtual void SetPlaybackListener(std::shared_ptr<IPlaybackListener> listener) = 0;
+    virtual void SetVideoDisplayView(std::shared_ptr<IVideoDisplayView> view) = 0;
 
     virtual bool Open(const std::string& url) = 0;
     virtual void Play() = 0;

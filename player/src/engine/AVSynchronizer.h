@@ -6,15 +6,16 @@
 #include <thread>
 #include <atomic>
 
-#include "define/IAudioSamples.h"
-#include "define/IVideoFrame.h"
-#include "utils/SyncNotifier.h"
+#include "../define/IAudioSamples.h"
+#include "../define/IVideoFrame.h"
+#include "../utils/SyncNotifier.h"
+#include "GLContext.h"
 
 namespace av {
 
 class AVSynchronizer {
 public:
-    AVSynchronizer();
+    explicit AVSynchronizer(GLContext& glContext);
     ~AVSynchronizer();
 
     struct Listener {
@@ -57,6 +58,8 @@ private:
     AVSynchronizer::StreamInfo m_audioStreamInfo;
     AVSynchronizer::StreamInfo m_videoStreamInfo;
     const double syncThreshold = 0.05; // 时间差在 50ms 内的数据正常播放
+
+    GLContext m_glContext;
 };
 
 }

@@ -5,12 +5,13 @@
 #include <mutex>
 
 #include "IPlayer.h"
-#include "interface/IFileReader.h"
+#include "../interface/IFileReader.h"
 #include "AVSynchronizer.h"
-#include "interface/IAudioPipeline.h"
-#include "interface/IVideoPipeline.h"
-#include "interface/IAudioSpeaker.h"
+#include "../interface/IAudioPipeline.h"
+#include "../interface/IVideoPipeline.h"
+#include "../interface/IAudioSpeaker.h"
 #include "IPlaybackListener.h"
+#include "IVideoDisplayView.h"
 
 namespace av {
 
@@ -20,7 +21,7 @@ class Player final : public IPlayer,
                      public IAudioPipeline::Listener,
                      public IVideoPipeline::Listener {
 public:
-    Player();
+    explicit Player(const GLContext& glContext);
     ~Player() override;
 
     // IPlayer
@@ -44,6 +45,7 @@ public:
     void OnVideoPipelineNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) override;
 
     void SetPlaybackListener(std::shared_ptr<IPlaybackListener> listener) override;
+    void SetVideoDisplayView(std::shared_ptr<IVideoDisplayView> view) override;
 private:
     // 文件读取（读取文件、获取原始音视频数据、解码、重采样/格式转换等处理）
     std::shared_ptr<IFileReader> m_fileReader;
@@ -59,6 +61,9 @@ private:
     std::mutex m_playbackListenerMutex;
 
     std::atomic<bool> m_playing{false};
+
+    GLContext m_glContext;
+    std::shared_ptr<IVideoDisplayView> m_videoDisplayView;
 };
 
 }

@@ -1,16 +1,19 @@
 #include "Player.h"
 
-#include "test/debug.h"
+#include "../test/debug.h"
 
 namespace av {
 
-IPlayer* IPlayer::Create() {
-    return new Player();
+IPlayer* IPlayer::Create(GLContext glContext) {
+    return new Player(glContext);
 }
 
-Player::Player() {
+Player::Player(const GLContext& glContext) : m_glContext(glContext) {
+    m_glContext.Initialize();
+    m_glContext.MakeCurrent();
+
     m_fileReader = std::shared_ptr<IFileReader>(IFileReader::Create());
-    m_avSynchronizer = std::make_shared<AVSynchronizer>();
+    m_avSynchronizer = std::make_shared<AVSynchronizer>(m_glContext);
     m_audioPipeline = std::shared_ptr<IAudioPipeline>(IAudioPipeline::Create());
     m_videoPipeline = std::shared_ptr<IVideoPipeline>(IVideoPipeline::Create());
     m_audioSpeaker = std::shared_ptr<IAudioSpeaker>(IAudioSpeaker::Create(2, 44100));
@@ -96,14 +99,14 @@ void Player::OnAudioPipelineNotifyAudioSamples(std::shared_ptr<IAudioSamples> au
     {
         std::lock_guard<std::mutex> lock(m_playbackListenerMutex);
         if (m_playbackListener) {
-            LogDebug(audioSamples->getTimeStamp(), " ", m_fileReader->GetDuration());
+            // LogDebug(audioSamples->getTimeStamp(), " ", m_fileReader->GetDuration());
             m_playbackListener->NotifyPlaybackTimeChange(audioSamples->getTimeStamp(), m_fileReader->GetDuration());
         }
     }
 }
 
 void Player::OnVideoPipelineNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
-
+    m_videoDisplayView->NotifyVideoFrame(videoFrame);
 }
 
 void Player::SetPlaybackListener(std::shared_ptr<IPlaybackListener> listener) {
@@ -111,4 +114,7 @@ void Player::SetPlaybackListener(std::shared_ptr<IPlaybackListener> listener) {
     m_playbackListener = listener;
 }
 
+void Player::SetVideoDisplayView(std::shared_ptr<IVideoDisplayView> view) {
+    m_videoDisplayView = view;
+}
 }
