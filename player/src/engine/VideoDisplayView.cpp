@@ -1,38 +1,47 @@
 #include "VideoDisplayView.h"
 
+#include <fstream>
+#include <sstream>
+
 #include "../utils/GLUtils.h"
+#include "../test/debug.h"
 
 namespace av {
 
-// Vertex Shader Source
-static const char* vertexShaderSource = R"(
-    #version 330 core
-    layout(location = 0) in vec3 aPos;
-    layout(location = 1) in vec2 aTexCoord;
+//--------------------- 着色器 start
+auto vertexPath = "shader/vertexShader.glsl";
+auto fragmentPath = "shader/fragmentShader.glsl";
+std::string vertexCode, fragmentCode;
+std::ifstream vShaderFile, fShaderFile;
+const char* vertexShaderSource;
+const char* fragmentShaderSource;
 
-    out vec2 TexCoord;
-
-    void main()
-    {
-        gl_Position = vec4(aPos, 1.0);
-        TexCoord = vec2(aTexCoord.x, 1.0 - aTexCoord.y);
+int init = []() {
+    vShaderFile.exceptions (std::ifstream::failbit | std::ifstream::badbit);
+    fShaderFile.exceptions (std::ifstream::failbit | std::ifstream::badbit);
+    try {
+        // 打开文件
+        vShaderFile.open(vertexPath);
+        fShaderFile.open(fragmentPath);
+        std::stringstream vShaderStream, fShaderStream;
+        // 读取文件的缓冲内容到数据流中
+        vShaderStream << vShaderFile.rdbuf();
+        fShaderStream << fShaderFile.rdbuf();
+        // 关闭文件处理器
+        vShaderFile.close();
+        fShaderFile.close();
+        // 转换数据流到string
+        vertexCode   = vShaderStream.str();
+        fragmentCode = fShaderStream.str();
+    } catch (std::ifstream::failure& e) {
+        LogDebug("read file error, message: ", e.what());
     }
-)";
+    vertexShaderSource = vertexCode.c_str();
+    fragmentShaderSource = fragmentCode.c_str();
 
-// Fragment Shader Source
-static const char* fragmentShaderSource = R"(
-    #version 330 core
-    out vec4 FragColor;
-
-    in vec2 TexCoord;
-
-    uniform sampler2D texture1;
-
-    void main()
-    {
-        FragColor = texture(texture1, TexCoord);
-    }
-)";
+    return 0;
+}();
+//--------------------- 着色器 end
 
 IVideoDisplayView* IVideoDisplayView::Create() {
     return new VideoDisplayView();
