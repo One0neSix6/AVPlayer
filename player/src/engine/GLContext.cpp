@@ -1,48 +1,63 @@
 #include "GLContext.h"
 
+#include "../test/debug.h"
+
 namespace av {
 
 GLContext::GLContext(QOpenGLContext* context) : m_sharedGLContext(context) {
+    int count = static_cast<int>(GLContextIndex::COUNT);
+    for (int i = 0; i < count; i++) {
+        m_surfaces.emplace_back(new QOffscreenSurface()); // QOffscreenSurface 在 GUI 线程预创建
+        m_surfaces[i]->create();
+    }
+    m_glContexts.resize(count);
+    LogDebug("GLContext Constructor, threadId = ", std::this_thread::get_id);
 }
 
 GLContext::~GLContext() {
-    DoneCurrent();
-    Destroy();
+    int count = static_cast<int>(GLContextIndex::COUNT);
+    for (int i = 0; i < count; i++) {
+        DoneCurrent(static_cast<GLContextIndex>(i));
+        Destroy(static_cast<GLContextIndex>(i));
+    }
+    LogDebug("GLContext DeConstructor, threadId = ", std::this_thread::get_id);
 }
 
-void GLContext::Initialize() {
+void GLContext::Initialize(GLContextIndex contextIndex) {
     if (!m_sharedGLContext) {
         return;
     }
-    m_context = new QOpenGLContext();
-    m_context->setShareContext(m_sharedGLContext);
-    if (!m_context->create()) {
-        return;
-    }
-    m_surface = new QOffscreenSurface();
-    m_surface->create();
-}
-
-void GLContext::Destroy() {
-    if (m_surface) {
-        delete m_surface;
-        m_surface = nullptr;
-    }
-    if (m_context) {
-        delete m_context;
-        m_context = nullptr;
+    int index = static_cast<int>(contextIndex);
+    if (!m_glContexts[index]) {
+        m_glContexts[index] = new QOpenGLContext();
+        m_glContexts[index]->setShareContext(m_sharedGLContext);
+        m_glContexts[index]->create();
     }
 }
 
-void GLContext::MakeCurrent() const {
-    if (m_context && m_surface) {
-        m_context->makeCurrent(m_surface);
+void GLContext::Destroy(GLContextIndex contextIndex) {
+    int index = static_cast<int>(contextIndex);
+    if (m_surfaces[index]) {
+        delete m_surfaces[index];
+        m_surfaces[index] = nullptr;
+    }
+    if (m_glContexts[index]) {
+        delete m_glContexts[index];
+        m_glContexts[index] = nullptr;
     }
 }
 
-void GLContext::DoneCurrent() const {
-    if (m_context) {
-        m_context->doneCurrent();
+void GLContext::MakeCurrent(GLContextIndex contextIndex) const {
+    int index = static_cast<int>(contextIndex);
+    if (m_glContexts[index] && m_surfaces[index]) {
+        m_glContexts[index]->makeCurrent(m_surfaces[index]);
+    }
+}
+
+void GLContext::DoneCurrent(GLContextIndex contextIndex) const {
+    int index = static_cast<int>(contextIndex);
+    if (m_glContexts[index]) {
+        m_glContexts[index]->doneCurrent();
     }
 }
 

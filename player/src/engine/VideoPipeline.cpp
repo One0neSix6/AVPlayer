@@ -45,8 +45,8 @@ void VideoPipeline::Stop() {
 }
 
 void VideoPipeline::ThreadLoop() {
-    m_glContext.Initialize();
-    m_glContext.MakeCurrent();
+    m_glContext.Initialize(GLContextIndex::VIDEO);
+    m_glContext.MakeCurrent(GLContextIndex::VIDEO);
 
     QOpenGLExtraFunctions* f = QOpenGLContext::currentContext()->extraFunctions();
     f->initializeOpenGLFunctions();
@@ -72,8 +72,7 @@ void VideoPipeline::ThreadLoop() {
         m_queue.clear();
     }
 
-    m_glContext.DoneCurrent();
-    m_glContext.Destroy();
+    m_glContext.DoneCurrent(GLContextIndex::VIDEO);
 }
 
 void VideoPipeline::PrepareVideoFrame(std::shared_ptr<IVideoFrame> frame) {
