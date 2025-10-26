@@ -23,7 +23,9 @@ namespace av {
         // LogDebug("DeMuxer::~DeMuxer()");
         Stop();
         if (m_thread.joinable()) {
+            LogDebug("[thread] DeMuxer thread join begin");
             m_thread.join();
+            LogDebug("[thread] DeMuxer thread join end");
         }
         std::lock_guard<std::mutex> lock(m_formatMutex);
         if (m_formatCtx) {
@@ -83,6 +85,13 @@ namespace av {
         m_notifier.Notify();
     }
 
+    void DeMuxer::Seek(float progress, bool isPlay) {
+        m_progress = progress;
+        m_seek = true;
+        m_seekResume = isPlay;
+        m_notifier.Notify();
+    }
+
     double DeMuxer::GetDuration() {
         std::lock_guard<std::mutex> lock(m_formatMutex);
         if (!m_formatCtx) {
@@ -97,6 +106,9 @@ namespace av {
             if (m_stoped) {
                 break;
             }
+            if (m_seek) {
+                ProcessSeek();
+            }
             if (!m_paused && (m_audioStream.pipelineResourceCount > 0 || m_videoStream.pipelineResourceCount > 0)) {
                 if (!ReadAndSendPacket()) {
                     break;
@@ -107,13 +119,16 @@ namespace av {
     }
 
     bool DeMuxer::ReadAndSendPacket() {
-        std::lock_guard<std::mutex> lock(m_formatMutex);
-        if (m_formatCtx == nullptr) {
-            m_paused = true;
-            return true;
-        }
+        int res = 0;
         AVPacket packet;
-        auto res = av_read_frame(m_formatCtx, &packet);
+        {
+            std::lock_guard<std::mutex> lock(m_formatMutex);
+            if (m_formatCtx == nullptr) {
+                m_paused = true;
+                return true;
+            }
+            res = av_read_frame(m_formatCtx, &packet);
+        }
         if (res >= 0) {
             std::lock_guard<std::recursive_mutex> listenerLock(m_listenerMutex);
             if (m_listener == nullptr) {
@@ -151,5 +166,39 @@ namespace av {
     void DeMuxer::ReleaseVideoPiplineResource() {
         ++m_videoStream.pipelineResourceCount;
         m_notifier.Notify();
+    }
+
+    void DeMuxer::ProcessSeek() {
+        if (!m_formatCtx) {
+            return;
+        }
+        int64_t timestamp = llround(m_progress * static_cast<double>(m_formatCtx->duration));
+        {
+            std::lock_guard<std::mutex> lock(m_formatMutex);
+            if (av_seek_frame(m_formatCtx, -1, timestamp, AVSEEK_FLAG_BACKWARD) < 0) {
+                LogDebug("av seek frame fail");
+                m_seek = false;
+                return;
+            }
+        }
+        {
+            std::lock_guard<std::recursive_mutex> listenerLock(m_listenerMutex);
+            auto audioPacket = std::make_shared<IAVPacket>(nullptr);
+            audioPacket->flags |= AVFrameFlag::kFlush;
+            m_listener->OnNotifyAudioPacket(audioPacket);
+
+            auto videoPacket = std::make_shared<IAVPacket>(nullptr);
+            videoPacket->flags |= AVFrameFlag::kFlush;
+            m_listener->OnNotifyVideoPacket(videoPacket);
+        }
+
+        if (m_seekResume) {
+            m_paused = false;
+        } else {
+            m_paused = true;
+        }
+
+        m_progress = -1.0f;
+        m_seek = false;
     }
 }

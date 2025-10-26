@@ -23,6 +23,9 @@ void AVSynchronizer::NotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamp
     }
     {
         std::lock_guard<std::mutex> lock(m_queueMutex);
+        if (audioSamples->flags & AVFrameFlag::kFlush) {
+            m_audioQueue.clear();
+        }
         m_audioQueue.push_back(audioSamples);
     }
     m_notifier.Notify();
@@ -34,8 +37,16 @@ void AVSynchronizer::NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
     }
     {
         std::lock_guard<std::mutex> lock(m_queueMutex);
+        if (videoFrame->flags & AVFrameFlag::kFlush) {
+            m_videoQueue.clear();
+        }
         m_videoQueue.push_back(videoFrame);
     }
+    m_notifier.Notify();
+}
+
+void AVSynchronizer::Reset() {
+    m_reset = true;
     m_notifier.Notify();
 }
 
@@ -51,7 +62,9 @@ void AVSynchronizer::Stop() {
     m_stoped = true;
     m_notifier.Notify();
     if (m_thread.joinable()) {
+        LogDebug("[thread] AVSynchronizer thread join begin");
         m_thread.join();
+        LogDebug("[thread] AVSynchronizer thread join end");
     }
 }
 
@@ -62,6 +75,11 @@ void AVSynchronizer::ThreadLoop() {
         m_notifier.Wait(100);
         if (m_stoped) {
             break;
+        }
+        if (m_reset) {
+            m_audioQueue.clear();
+            m_videoQueue.clear();
+            m_reset = false;
         }
         Synchronize();
     }
@@ -78,6 +96,11 @@ void AVSynchronizer::Synchronize() {
     // 音频数据为基准数据，仅仅更新当前音频数据的时间戳，提供给视频做参考
     while (!m_audioQueue.empty()) {
         auto cur = m_audioQueue.front();
+        if (cur->flags & AVFrameFlag::kFlush) {
+            m_audioQueue.clear();
+            m_videoQueue.clear();
+            continue;
+        }
         m_audioStreamInfo.currentTimeStamp = cur->getTimeStamp();
         m_audioQueue.pop_front();
         std::lock_guard<std::mutex> listenerLock(m_listenerMutex);
@@ -88,6 +111,13 @@ void AVSynchronizer::Synchronize() {
     // 处理视频数据
     while (!m_videoQueue.empty()) {
         auto cur = m_videoQueue.front();
+
+        if (cur->flags & AVFrameFlag::kFlush) {
+            m_audioQueue.clear();
+            m_videoQueue.clear();
+            continue;
+        }
+
         double diff = m_audioStreamInfo.currentTimeStamp - cur->getTimeStamp();
 
         if (diff > syncThreshold) {

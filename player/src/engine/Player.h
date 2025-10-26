@@ -28,6 +28,7 @@ public:
     bool Open(const std::string& url) override;
     void Play() override;
     void Pause() override;
+    void Seek(float progress) override;
 
     bool IsPlaying() override;
 

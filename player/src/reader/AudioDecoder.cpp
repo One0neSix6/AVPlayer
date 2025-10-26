@@ -19,7 +19,9 @@ AudioDecoder::AudioDecoder(unsigned int targetChannels, unsigned int targetSampl
 AudioDecoder::~AudioDecoder() {
     Stop();
     if (m_thread.joinable()) {
+        LogDebug("[thread] AudioDecoder thread join begin");
         m_thread.join();
+        LogDebug("[thread] AudioDecoder thread join end");
     }
     std::lock_guard<std::mutex> lock(m_contextMutex);
     CleanUpContext();
@@ -107,12 +109,32 @@ void AudioDecoder::ThreadLoop() {
         if (m_stoped) {
             break;
         }
+        CheckFlushPacket();
         if (!m_pause && m_pipelineResourceCount > 0) {
             DecodeAVPacket();
         }
     }
     std::lock_guard<std::mutex> lock(m_packetQueueMutex);
     m_packetQueue.clear();
+}
+
+void AudioDecoder::CheckFlushPacket() {
+    std::lock_guard<std::mutex> lock(m_packetQueueMutex);
+    if (m_packetQueue.empty()) {
+        return;
+    }
+    auto packet = m_packetQueue.front();
+    if (packet->flags & AVFrameFlag::kFlush) {
+        m_packetQueue.pop_front();
+        avcodec_flush_buffers(m_codecContext);
+
+        auto audioSamples = std::make_shared<IAudioSamples>();
+        audioSamples->flags |= AVFrameFlag::kFlush;
+        std::lock_guard<std::recursive_mutex> listenerMutex(m_listenerMutex);
+        if (m_listener) {
+            m_listener->OnNotifyAudioSamples(audioSamples);
+        }
+    }
 }
 
 void AudioDecoder::DecodeAVPacket() {
@@ -125,7 +147,7 @@ void AudioDecoder::DecodeAVPacket() {
         packet = m_packetQueue.front();
         m_packetQueue.pop_front();
     }
-    if (packet->avPacket == nullptr || avcodec_send_packet(m_codecContext, packet->avPacket) < 0) {
+    if (packet->avPacket && avcodec_send_packet(m_codecContext, packet->avPacket) < 0) {
         LogDebug("audio AVPacket is null or send packet fail");
         return;
     }

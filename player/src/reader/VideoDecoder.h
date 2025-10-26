@@ -34,6 +34,7 @@ public:
     int GetVideoHeight() override;
 private:
     void ThreadLoop();
+    void CheckFlushPacket();
     void DecodeAVPacket();
     void ReleasePipelineVideoResource();
     void CleanUpContext();

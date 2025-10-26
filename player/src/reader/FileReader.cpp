@@ -80,6 +80,12 @@ void FileReader::Stop() {
     }
 }
 
+void FileReader::Seek(float progress, bool isPlay) {
+    if (m_deMuxer) {
+        m_deMuxer->Seek(progress, isPlay);
+    }
+}
+
 int FileReader::GetVideoWidth() {
     return m_videoDecoder ? m_videoDecoder->GetVideoWidth() : 0;
 }

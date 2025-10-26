@@ -28,6 +28,8 @@ public:
 
     void NotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples);
     void NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame);
+
+    void Reset(); // seek 触发
 private:
     void Start();
     void Stop();
@@ -60,6 +62,8 @@ private:
     const double syncThreshold = 0.05; // 时间差在 50ms 内的数据正常播放
 
     GLContext m_glContext;
+
+    std::atomic<bool> m_reset{false};
 };
 
 }

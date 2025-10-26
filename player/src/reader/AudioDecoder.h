@@ -31,6 +31,7 @@ public:
     void Stop() override;
 private:
     void ThreadLoop();
+    void CheckFlushPacket();
     void DecodeAVPacket();
     void ReleasePipelineAudioResource();
     void CleanUpContext();

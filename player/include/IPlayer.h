@@ -20,6 +20,7 @@ struct IPlayer {
     virtual bool Open(const std::string& url) = 0;
     virtual void Play() = 0;
     virtual void Pause() = 0;
+    virtual void Seek(float progress) = 0;
 
     virtual bool IsPlaying() = 0;
 };

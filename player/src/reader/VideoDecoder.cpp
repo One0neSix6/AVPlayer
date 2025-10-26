@@ -23,7 +23,9 @@ VideoDecoder::VideoDecoder() {
 VideoDecoder::~VideoDecoder() {
     Stop();
     if (m_thread.joinable()) {
+        LogDebug("[thread] VideoDecoder thread join begin");
         m_thread.join();
+        LogDebug("[thread] VideoDecoder thread join end");
     }
     std::lock_guard<std::mutex> lock(m_contextMutex);
     CleanUpContext();
@@ -118,6 +120,7 @@ void VideoDecoder::ThreadLoop() {
         if (m_stoped) {
             break;
         }
+        CheckFlushPacket();
         if (!m_pause && m_pipelineResourceCount > 0) {
             DecodeAVPacket();
         }
@@ -125,6 +128,25 @@ void VideoDecoder::ThreadLoop() {
     {
         std::lock_guard<std::mutex> lock(m_packetQueueMutex);
         m_packetQueue.clear();
+    }
+}
+
+void VideoDecoder::CheckFlushPacket() {
+    std::lock_guard<std::mutex> lock(m_packetQueueMutex);
+    if (m_packetQueue.empty()) {
+        return;
+    }
+    auto packet = m_packetQueue.front();
+    if (packet->flags & AVFrameFlag::kFlush) {
+        m_packetQueue.pop_front();
+        avcodec_flush_buffers(m_codecContext);
+
+        auto videoFrame = std::make_shared<IVideoFrame>();
+        videoFrame->flags |= AVFrameFlag::kFlush;
+        std::lock_guard<std::recursive_mutex> listenerMutex(m_listenerMutex);
+        if (m_listener) {
+            m_listener->OnNotifyVideoFrame(videoFrame);
+        }
     }
 }
 
@@ -140,7 +162,7 @@ void VideoDecoder::DecodeAVPacket() {
     }
     std::lock_guard<std::mutex> lock(m_contextMutex);
     // 发送到解码器
-    if (packet->avPacket == nullptr || avcodec_send_packet(m_codecContext, packet->avPacket) < 0) {
+    if (packet->avPacket && avcodec_send_packet(m_codecContext, packet->avPacket) < 0) {
         LogDebug("video AVPacket is null or send packet fail");
         return;
     }

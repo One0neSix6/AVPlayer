@@ -52,30 +52,6 @@ void AudioSpeaker::PlayAudioSamples(std::shared_ptr<IAudioSamples> audioSamples)
     emit readyRead();
 }
 
-void AudioSpeaker::Play() {
-    if (!m_audioSink) {
-        return;
-    }
-
-    m_audioSink->setVolume(m_savedVolume);
-    if (m_audioSink->state() != QAudio::StoppedState) {
-        m_audioSink->stop();  // 确保完全停止
-    }
-    m_audioSink->resume();
-    m_paused = false;
-    emit readyRead();
-}
-
-void AudioSpeaker::Pause() {
-    if (!m_audioSink) {
-        return;
-    }
-    m_paused = true;
-    m_savedVolume = m_audioSink->volume();
-    m_audioSink->suspend();      // 暂停拉取
-    m_audioSink->setVolume(0.0); // 立即静音，避免尾帧发声
-}
-
 void AudioSpeaker::Stop() {
     std::lock_guard<std::mutex> lock(m_audioQueueMutex);
     m_audioQueue.clear();

@@ -20,8 +20,6 @@ public:
     ~AudioSpeaker() override;
 
     void PlayAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) override;
-    void Play() override;
-    void Pause() override;
     void Stop() override;
 private:
     qint64 readData(char* data, qint64 maxlen) override;
@@ -35,9 +33,6 @@ private:
     QAudioDevice m_audioDevice;
     QAudioSink* m_audioSink{nullptr};
     IAudioSamples m_audioSamples;
-
-    bool m_paused{false};
-    qreal m_savedVolume{1.0};
 };
 
 }

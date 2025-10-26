@@ -22,7 +22,7 @@ protected:
     void mouseReleaseEvent(QMouseEvent* event) override;
     void mouseDoubleClickEvent(QMouseEvent* event) override;
 private slots:
-    void onSliderMoved(int value);
+    void onSliderReleased();
 private:
     class PlayBackListener final : public av::IPlaybackListener {
     public:
@@ -40,4 +40,6 @@ private:
     std::shared_ptr<av::IPlayer> m_player;
 
     av::GLContext m_sharedContext;
+    // 拖动进度条时播放回调不更新进度条 value 值
+    bool m_userSeeking = false;
 };

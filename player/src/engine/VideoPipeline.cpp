@@ -40,7 +40,9 @@ void VideoPipeline::Stop() {
     }
     m_notifier.Notify();
     if (m_thread.joinable()) {
+        LogDebug("[thread] VideoPipeline thread join begin");
         m_thread.join();
+        LogDebug("[thread] VideoPipeline thread join end");
     }
 }
 

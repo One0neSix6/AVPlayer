@@ -23,6 +23,7 @@ public:
     void Start() override;
     void Pause() override;
     void Stop() override;
+    void Seek(float progress, bool isPlay) override;
 
     double GetDuration() override;
 private:
@@ -37,6 +38,8 @@ private:
 
     void ReleaseAudioPiplineResource();
     void ReleaseVideoPiplineResource();
+
+    void ProcessSeek();
 private:
     AVFormatContext* m_formatCtx{nullptr};
     std::mutex m_formatMutex;
@@ -46,9 +49,12 @@ private:
     std::recursive_mutex m_listenerMutex;
     IDeMuxer::Listener* m_listener;
 
-    // 暂停、停止标志位
+    // 暂停、停止、跳转进度条标志位
     std::atomic<bool> m_paused{true};
     std::atomic<bool> m_stoped{false};
+    std::atomic<bool> m_seek{false};
+    std::atomic<bool> m_seekResume{false}; // true：seek 前播放，false：seek 前暂停
+    float m_progress{-1.0f};
 
     SyncNotifier m_notifier;
     std::thread m_thread;

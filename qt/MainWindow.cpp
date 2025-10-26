@@ -11,7 +11,13 @@
 MainWindow::PlayBackListener::PlayBackListener(MainWindow* mainWindow): m_mainWindow(mainWindow) {}
 MainWindow::PlayBackListener::~PlayBackListener() = default;
 void MainWindow::PlayBackListener::NotifyPlaybackTimeChange(double timestamp, double duration) {
-    m_mainWindow->m_progressSlider->setValue(static_cast<int>(timestamp / duration * 1000));
+    QMetaObject::invokeMethod(m_mainWindow, [this, timestamp, duration]{
+        auto s = m_mainWindow->m_progressSlider;
+        if (s && !s->isSliderDown() && !m_mainWindow->m_userSeeking) {
+            QSignalBlocker block(s); // 避免触发 valueChanged/sliderMoved
+            s->setValue(static_cast<int>(timestamp / duration * 10000));
+        }
+    }, Qt::QueuedConnection);
 }
 
 MainWindow::MainWindow() : m_sharedContext(av::GLContext(QOpenGLContext::globalShareContext())) {
@@ -30,10 +36,13 @@ MainWindow::MainWindow() : m_sharedContext(av::GLContext(QOpenGLContext::globalS
 
     // 添加进度条
     m_progressSlider = new QSlider(Qt::Horizontal, this);
-    m_progressSlider->setRange(0, 1000);
+    m_progressSlider->setRange(0, 10000);
     m_progressSlider->setValue(0);
     // 连接进度条的 sliderMoved 信号到自定义的槽函数
-    connect(m_progressSlider, &QSlider::sliderMoved, this, &MainWindow::onSliderMoved);
+    connect(m_progressSlider, &QSlider::sliderPressed, this, [this]{
+        m_userSeeking = true;
+    });
+    connect(m_progressSlider, &QSlider::sliderReleased, this, &MainWindow::onSliderReleased);
     vbox->addWidget(m_progressSlider);
 
     // 添加播放控件
@@ -45,7 +54,9 @@ MainWindow::MainWindow() : m_sharedContext(av::GLContext(QOpenGLContext::globalS
     setMinimumHeight(720);
 }
 
-MainWindow::~MainWindow() = default;
+MainWindow::~MainWindow() {
+    qDebug() << "[Debug] MainWindow::~MainWindow()";
+}
 
 void MainWindow::resizeEvent(QResizeEvent* event) {
     // 处理窗口大小调整事件
@@ -77,6 +88,9 @@ void MainWindow::mouseDoubleClickEvent(QMouseEvent* event) {
     }
 }
 
-void MainWindow::onSliderMoved(int value) {
-    // 处理进度条滑动事件
+void MainWindow::onSliderReleased() {
+    m_userSeeking = false;
+    if (m_player) {
+        m_player->Seek(static_cast<float>(m_progressSlider->value()) / 10000);
+    }
 }

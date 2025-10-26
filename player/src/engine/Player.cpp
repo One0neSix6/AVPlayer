@@ -51,7 +51,6 @@ void Player::Play() {
         return;
     }
     m_fileReader->Start();
-    m_audioSpeaker->Play();
     m_playing = true;
 }
 
@@ -60,8 +59,15 @@ void Player::Pause() {
         return;
     }
     m_fileReader->Pause();
-    m_audioSpeaker->Pause();
     m_playing = false;
+}
+
+void Player::Seek(float progress) {
+    if (!m_fileReader) {
+        return;
+    }
+    m_fileReader->Seek(progress, IsPlaying());
+    m_avSynchronizer->Reset();
 }
 
 bool Player::IsPlaying() {
