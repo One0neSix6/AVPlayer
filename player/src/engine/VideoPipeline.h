@@ -34,6 +34,10 @@ private:
     std::atomic<bool> m_stoped{false};
 
     GLContext m_glContext;
+
+    // 使用两个纹理用于双缓冲
+    unsigned int m_textureIds[2]{0, 0};
+    bool m_textureFlag{true};
 };
 
 }

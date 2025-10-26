@@ -51,6 +51,19 @@ void VideoPipeline::ThreadLoop() {
     QOpenGLExtraFunctions* f = QOpenGLContext::currentContext()->extraFunctions();
     f->initializeOpenGLFunctions();
 
+    // 预先创建双缓冲纹理
+    f->glGenTextures(2, m_textureIds);
+    for (int i = 0; i < 2; ++i) {
+        f->glBindTexture(GL_TEXTURE_2D, m_textureIds[i]);
+        f->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        f->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        f->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        f->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+        f->glPixelStorei(GL_UNPACK_ALIGNMENT, 1); // 避免行对齐踩坑
+    }
+    f->glBindTexture(GL_TEXTURE_2D, 0);
+
     while (true) {
         m_notifier.Wait();
         if (m_stoped) {
@@ -77,11 +90,10 @@ void VideoPipeline::ThreadLoop() {
 
 void VideoPipeline::PrepareVideoFrame(std::shared_ptr<IVideoFrame> frame) {
     QOpenGLExtraFunctions* f = QOpenGLContext::currentContext()->extraFunctions();
-    f->glGenTextures(1, &frame->textureId);
+    frame->textureId = m_textureFlag ? m_textureIds[0] : m_textureIds[1];
+    m_textureFlag = !m_textureFlag;
     f->glBindTexture(GL_TEXTURE_2D, frame->textureId);
     f->glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA,
         frame->width, frame->height, 0, GL_RGBA, GL_UNSIGNED_BYTE, frame->data.data());
-    f->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    f->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 }
 }
