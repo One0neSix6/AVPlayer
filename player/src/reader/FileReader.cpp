@@ -80,7 +80,7 @@ void FileReader::Stop() {
     }
 }
 
-void FileReader::Seek(float progress, bool isPlay) {
+void FileReader::Seek(double progress, bool isPlay) {
     if (m_deMuxer) {
         m_deMuxer->Seek(progress, isPlay);
     }

@@ -85,7 +85,7 @@ namespace av {
         m_notifier.Notify();
     }
 
-    void DeMuxer::Seek(float progress, bool isPlay) {
+    void DeMuxer::Seek(double progress, bool isPlay) {
         m_progress = progress;
         m_seek = true;
         m_seekResume = isPlay;
@@ -172,7 +172,7 @@ namespace av {
         if (!m_formatCtx) {
             return;
         }
-        int64_t timestamp = llround(m_progress * static_cast<double>(m_formatCtx->duration));
+        int64_t timestamp = llround(m_progress * m_formatCtx->duration);
         {
             std::lock_guard<std::mutex> lock(m_formatMutex);
             if (av_seek_frame(m_formatCtx, -1, timestamp, AVSEEK_FLAG_BACKWARD) < 0) {

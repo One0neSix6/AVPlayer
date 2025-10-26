@@ -62,7 +62,7 @@ void Player::Pause() {
     m_playing = false;
 }
 
-void Player::Seek(float progress) {
+void Player::Seek(double progress) {
     if (!m_fileReader) {
         return;
     }

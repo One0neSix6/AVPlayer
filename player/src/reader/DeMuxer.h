@@ -23,7 +23,7 @@ public:
     void Start() override;
     void Pause() override;
     void Stop() override;
-    void Seek(float progress, bool isPlay) override;
+    void Seek(double progress, bool isPlay) override;
 
     double GetDuration() override;
 private:
@@ -54,7 +54,7 @@ private:
     std::atomic<bool> m_stoped{false};
     std::atomic<bool> m_seek{false};
     std::atomic<bool> m_seekResume{false}; // true：seek 前播放，false：seek 前暂停
-    float m_progress{-1.0f};
+    double m_progress{-1.0};
 
     SyncNotifier m_notifier;
     std::thread m_thread;

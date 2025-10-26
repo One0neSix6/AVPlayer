@@ -24,7 +24,7 @@ public:
     void Start() override;
     void Pause() override;
     void Stop() override;
-    void Seek(float progress, bool isPlay) override;
+    void Seek(double progress, bool isPlay) override;
 
     int GetVideoWidth() override;
     int GetVideoHeight() override;

@@ -46,7 +46,7 @@ MainWindow::MainWindow() : m_sharedContext(av::GLContext(QOpenGLContext::globalS
     connect(m_progressSlider, &QSlider::sliderReleased, this, [this]() -> void {
         m_userSeeking = false;
         if (m_player) {
-            m_player->Seek(static_cast<float>(m_progressSlider->value()) / 10000);
+            m_player->Seek(static_cast<double>(m_progressSlider->value()) / 10000);
         }
     });
 
