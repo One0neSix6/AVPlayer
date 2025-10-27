@@ -17,6 +17,9 @@ public:
     void InitializeGL() override;
     void NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) override;
     void Render(int width, int height, float red, float green, float blue) override;
+
+    void AddVideoFilter(VideoFilterType type) override;
+    void RemoveVideoFilter(VideoFilterType type) override;
 private:
 
     std::shared_ptr<IVideoFrame> m_videoFrame;
@@ -28,6 +31,9 @@ private:
     unsigned int m_EBO{0};
 
     QOpenGLExtraFunctions* m_glFunc{nullptr};
+
+    int m_videoFilter{0}; // 0: 无任何滤镜
+    int m_videoFilterLocation{0}; // shader 中 uniform 的地址
 };
 
 }

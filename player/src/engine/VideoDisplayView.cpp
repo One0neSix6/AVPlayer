@@ -63,6 +63,8 @@ void VideoDisplayView::InitializeGL() {
     m_glFunc->initializeOpenGLFunctions();
 
     m_shaderProgram = GLUtils::CompileAndLinkProgram(vertexShaderSource, fragmentShaderSource);
+
+    m_videoFilterLocation = m_glFunc->glGetUniformLocation(m_shaderProgram, "videoFilter");
     float vertices[] = {
          // positions         // texture coords
          1.0f,  1.0f, 0.0f,   1.0f, 1.0f,
@@ -119,8 +121,6 @@ void VideoDisplayView::Render(int width, int height, float red, float green, flo
                      m_videoFrame->data.data());
         m_glFunc->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         m_glFunc->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    } else {
-        m_glFunc->glBindTexture(GL_TEXTURE_2D, m_videoFrame->textureId);
     }
 
     m_glFunc->glUseProgram(m_shaderProgram);
@@ -134,10 +134,20 @@ void VideoDisplayView::Render(int width, int height, float red, float green, flo
 
     m_glFunc->glViewport(0, 0, width, height);
 
+    // 处理滤镜
+    m_glFunc->glUniform1i(m_videoFilterLocation, m_videoFilter);
+
     m_glFunc->glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
     m_glFunc->glBindVertexArray(0);
 
     m_glFunc->glBindTexture(GL_TEXTURE_2D, 0);
 }
 
+void VideoDisplayView::AddVideoFilter(VideoFilterType type) {
+    m_videoFilter |= 1 << static_cast<int>(type);
+}
+
+void VideoDisplayView::RemoveVideoFilter(VideoFilterType type) {
+    m_videoFilter &= ~(1 << static_cast<int>(type));
+}
 }

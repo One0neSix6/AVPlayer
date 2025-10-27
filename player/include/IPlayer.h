@@ -6,6 +6,7 @@
 #include "IPlaybackListener.h"
 #include "GLContext.h"
 #include "IVideoDisplayView.h"
+#include "IVideoFilter.h"
 
 namespace av {
 
@@ -21,6 +22,9 @@ struct IPlayer {
     virtual void Play() = 0;
     virtual void Pause() = 0;
     virtual void Seek(double progress) = 0;
+
+    virtual void AddVideoFilter(VideoFilterType type) = 0;
+    virtual void RemoveVideoFilter(VideoFilterType type) = 0;
 
     virtual bool IsPlaying() = 0;
 };

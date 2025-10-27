@@ -32,6 +32,9 @@ public:
 
     bool IsPlaying() override;
 
+    void AddVideoFilter(VideoFilterType type) override;
+    void RemoveVideoFilter(VideoFilterType type) override;
+
     // IFileReader::Listener
     void OnFileReaderNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) override;
     void OnFileReaderNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) override;

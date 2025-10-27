@@ -74,6 +74,18 @@ bool Player::IsPlaying() {
     return m_playing;
 }
 
+void Player::AddVideoFilter(VideoFilterType type) {
+    if (m_videoDisplayView) {
+        m_videoDisplayView->AddVideoFilter(type);
+    }
+}
+
+void Player::RemoveVideoFilter(VideoFilterType type) {
+    if (m_videoDisplayView) {
+        m_videoDisplayView->RemoveVideoFilter(type);
+    }
+}
+
 void Player::OnFileReaderNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) {
     if (m_avSynchronizer) {
         m_avSynchronizer->NotifyAudioSamples(audioSamples);
