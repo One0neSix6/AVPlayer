@@ -29,6 +29,10 @@ struct IPlayer {
     virtual void RemoveVideoFilter(VideoFilterType type) = 0;
 
     virtual bool IsPlaying() = 0;
+    virtual bool IsRecording() = 0;
+
+    virtual void StartRecording(const std::string& path) = 0;
+    virtual void StopRecording() = 0;
 };
 
 }

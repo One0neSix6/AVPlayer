@@ -6,6 +6,7 @@
 #include <QHBoxLayout>
 #include <QPushButton>
 #include <QStandardPaths>
+#include <QMessageBox>
 
 #include "IVideoFilter.h"
 
@@ -19,8 +20,19 @@ ControllerWidget::ControllerWidget(QWidget* parent, std::shared_ptr<av::IPlayer>
     connect(m_buttonPlay, &QPushButton::clicked, this, &ControllerWidget::onPlayButtonClicked);
 
     // 初始化导出按钮
-    m_buttonExport = new QPushButton("录制", this);
+    m_buttonExport = new QPushButton("开始录制", this);
     connect(m_buttonExport, &QPushButton::clicked, this, &ControllerWidget::onExportButtonClicked);
+
+    // 初始化设置导出路径
+    m_buttonExportPath = new QPushButton("设置导出路径", this);
+    connect(m_buttonExportPath, &QPushButton::clicked, this, [this]() -> void {
+        QString dirName = QFileDialog::getSaveFileName(
+            this, tr("设置导出路径"), QStandardPaths::writableLocation(QStandardPaths::DownloadLocation));
+        if (dirName.isEmpty()) {
+            return;
+        }
+        m_exportPath = dirName;
+    });
 
     // 初始化视频滤镜按钮 - 垂直翻转
     m_buttonVideoFilterFlipVertical = new QPushButton("添加垂直翻转滤镜", this);
@@ -41,11 +53,13 @@ ControllerWidget::ControllerWidget(QWidget* parent, std::shared_ptr<av::IPlayer>
     layout->addWidget(m_buttonImport);
     layout->addWidget(m_buttonPlay);
     layout->addWidget(m_buttonExport);
+    layout->addWidget(m_buttonExportPath);
     layout->addStretch();
     layout->addWidget(m_buttonVideoFilterFlipVertical);
     layout->addWidget(m_buttonVideoFilterGray);
     layout->addWidget(m_buttonVideoFilterInvert);
     setLayout(layout);
+    SetButtonsEnabled(false);
 }
 
 void ControllerWidget::onImportButtonClicked() {
@@ -64,7 +78,9 @@ void ControllerWidget::onImportButtonClicked() {
 #ifdef DEBUG
     std::cout << "videoFilePath: " << videoFilePathStd << std::endl;
 #endif
-    m_player->Open(videoFilePathStd);
+    if (m_player->Open(videoFilePathStd)) {
+        SetButtonsEnabled(true);
+    }
 }
 
 void ControllerWidget::onPlayButtonClicked() {
@@ -81,10 +97,23 @@ void ControllerWidget::onPlayButtonClicked() {
 }
 
 void ControllerWidget::onExportButtonClicked() {
-    if (m_buttonExport->text() == "录制") {
-        m_buttonExport->setText("停止");
+    if (!m_player) {
+        return;
+    }
+    if (m_player->IsRecording()) {
+        m_player->StopRecording();
+        m_buttonExport->setText("开始录制");
     } else {
-        m_buttonExport->setText("录制");
+        if (!m_player->IsPlaying()) {
+            QMessageBox::information(nullptr, "提示", "非播放状态下无法录制视频！");
+            return;
+        }
+        if (m_exportPath.isEmpty()) {
+            QMessageBox::information(nullptr, "提示", "请先设置文件导出路径！");
+            return;
+        }
+        m_player->StartRecording(m_exportPath.toStdString());
+        m_buttonExport->setText("停止录制");
     }
 }
 
@@ -128,4 +157,12 @@ void ControllerWidget::onVideoFilterInvertButtonClicked() {
         }
         m_buttonVideoFilterInvert->setText("添加反色滤镜");
     }
+}
+
+void ControllerWidget::SetButtonsEnabled(bool enabled) {
+    m_buttonPlay->setEnabled(enabled);
+    m_buttonExport->setEnabled(enabled);
+    m_buttonVideoFilterFlipVertical->setEnabled(enabled);
+    m_buttonVideoFilterGray->setEnabled(enabled);
+    m_buttonVideoFilterInvert->setEnabled(enabled);
 }

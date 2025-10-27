@@ -1,6 +1,7 @@
 #include "Player.h"
 
 #include "../test/debug.h"
+#include "../define/RecordFileParam.h"
 
 namespace av {
 
@@ -35,6 +36,7 @@ Player::~Player() {
     m_videoPipeline = nullptr;
     m_audioSpeaker = nullptr;
     m_videoDisplayView = nullptr;
+    m_fileWriter = nullptr;
 
     m_glContext.DoneCurrent(GLContextIndex::GUI);
 }
@@ -81,6 +83,31 @@ void Player::Seek(double progress) {
 
 bool Player::IsPlaying() {
     return m_playing;
+}
+
+bool Player::IsRecording() {
+    return m_recording;
+}
+
+void Player::StartRecording(const std::string& path) {
+    if (!m_fileReader) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(m_fileWriterMutex);
+    m_fileWriter = std::shared_ptr<IFileWriter>(IFileWriter::Create(m_glContext));
+    RecodeFileParam param;
+    param.width = m_fileReader->GetVideoWidth();
+    param.height = m_fileReader->GetVideoHeight();
+    m_recording = m_fileWriter->Start(path, param);
+}
+
+void Player::StopRecording() {
+    std::lock_guard<std::mutex> lock(m_fileWriterMutex);
+    if (m_fileWriter) {
+        m_fileWriter->Stop();
+        m_fileWriter = nullptr;
+        m_recording = false;
+    }
 }
 
 void Player::AddVideoFilter(VideoFilterType type) {

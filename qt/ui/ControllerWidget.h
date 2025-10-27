@@ -19,12 +19,16 @@ private slots:
     void onVideoFilterGrayButtonClicked();
     void onVideoFilterInvertButtonClicked();
 private:
+    void SetButtonsEnabled(bool enabled);
+private:
     QPushButton* m_buttonImport{nullptr};
     QPushButton* m_buttonPlay{nullptr};
     QPushButton* m_buttonExport{nullptr};
     QPushButton* m_buttonVideoFilterFlipVertical{nullptr};
     QPushButton* m_buttonVideoFilterGray{nullptr};
     QPushButton* m_buttonVideoFilterInvert{nullptr};
+    QPushButton* m_buttonExportPath{nullptr};
+    QString m_exportPath;
 
     std::shared_ptr<av::IPlayer> m_player;
 };

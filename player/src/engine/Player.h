@@ -12,6 +12,7 @@
 #include "../interface/IAudioSpeaker.h"
 #include "IPlaybackListener.h"
 #include "IVideoDisplayView.h"
+#include "../interface/IFileWriter.h"
 
 namespace av {
 
@@ -30,10 +31,14 @@ public:
     void Pause() override;
     void Seek(double progress) override;
 
-    bool IsPlaying() override;
-
     void AddVideoFilter(VideoFilterType type) override;
     void RemoveVideoFilter(VideoFilterType type) override;
+
+    bool IsPlaying() override;
+    bool IsRecording() override;
+
+    void StartRecording(const std::string& path) override;
+    void StopRecording() override;
 
     // IFileReader::Listener
     void OnFileReaderNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) override;
@@ -67,8 +72,12 @@ private:
     // 打开文件后的回调，将部分参数传给 OpenGL
     std::shared_ptr<IOpenFileListener> m_openFileListener;
     std::mutex m_openFileListenerMutex;
+    // 文件录制导出
+    std::shared_ptr<IFileWriter> m_fileWriter;
+    std::mutex m_fileWriterMutex;
 
     std::atomic<bool> m_playing{false};
+    std::atomic<bool> m_recording{false};
 
     GLContext m_glContext;
     std::shared_ptr<IVideoDisplayView> m_videoDisplayView;
