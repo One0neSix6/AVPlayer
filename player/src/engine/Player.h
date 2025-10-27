@@ -50,6 +50,7 @@ public:
 
     void SetPlaybackListener(std::shared_ptr<IPlaybackListener> listener) override;
     void SetVideoDisplayView(std::shared_ptr<IVideoDisplayView> view) override;
+    void SetOpenFileListener(std::shared_ptr<IOpenFileListener> listener) override;
 private:
     // 文件读取（读取文件、获取原始音视频数据、解码、重采样/格式转换等处理）
     std::shared_ptr<IFileReader> m_fileReader;
@@ -63,6 +64,9 @@ private:
     // 播放器回调
     std::shared_ptr<IPlaybackListener> m_playbackListener;
     std::mutex m_playbackListenerMutex;
+    // 打开文件后的回调，将部分参数传给 OpenGL
+    std::shared_ptr<IOpenFileListener> m_openFileListener;
+    std::mutex m_openFileListenerMutex;
 
     std::atomic<bool> m_playing{false};
 

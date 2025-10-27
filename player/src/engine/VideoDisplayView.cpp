@@ -104,7 +104,7 @@ void VideoDisplayView::NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame)
     m_videoFrame = videoFrame;
 }
 
-void VideoDisplayView::Render(int width, int height, float red, float green, float blue) {
+void VideoDisplayView::Render(int x, int y, int width, int height, float red, float green, float blue) {
     std::lock_guard<std::mutex> lock(m_frameMutex);
 
     m_glFunc->glClearColor(red, green, blue, 1.0f);
@@ -132,7 +132,7 @@ void VideoDisplayView::Render(int width, int height, float red, float green, flo
 
     m_glFunc->glBindVertexArray(m_VAO);
 
-    m_glFunc->glViewport(0, 0, width, height);
+    m_glFunc->glViewport(x, y, width, height);
 
     // 处理滤镜
     m_glFunc->glUniform1i(m_videoFilterLocation, m_videoFilter);

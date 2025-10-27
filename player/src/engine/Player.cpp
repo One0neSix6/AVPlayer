@@ -43,7 +43,16 @@ bool Player::Open(const std::string& url) {
     if (!m_fileReader) {
         return false;
     }
-    return m_fileReader->Open(url);
+    if (!m_fileReader->Open(url)) {
+        return false;
+    }
+    {
+        std::lock_guard<std::mutex> lock(m_openFileListenerMutex);
+        if (m_openFileListener) {
+            m_openFileListener->NotifyOpenFileSuccess(m_fileReader->GetVideoWidth(), m_fileReader->GetVideoHeight());
+        }
+    }
+    return true;
 }
 
 void Player::Play() {
@@ -138,5 +147,10 @@ void Player::SetPlaybackListener(std::shared_ptr<IPlaybackListener> listener) {
 
 void Player::SetVideoDisplayView(std::shared_ptr<IVideoDisplayView> view) {
     m_videoDisplayView = view;
+}
+
+void Player::SetOpenFileListener(std::shared_ptr<IOpenFileListener> listener) {
+    std::lock_guard<std::mutex> lock(m_openFileListenerMutex);
+    m_openFileListener = listener;
 }
 }

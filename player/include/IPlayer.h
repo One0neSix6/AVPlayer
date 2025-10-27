@@ -7,6 +7,7 @@
 #include "GLContext.h"
 #include "IVideoDisplayView.h"
 #include "IVideoFilter.h"
+#include "IOpenFileListener.h"
 
 namespace av {
 
@@ -16,6 +17,7 @@ struct IPlayer {
     virtual ~IPlayer() = default;
 
     virtual void SetPlaybackListener(std::shared_ptr<IPlaybackListener> listener) = 0;
+    virtual void SetOpenFileListener(std::shared_ptr<IOpenFileListener> listener) = 0;
     virtual void SetVideoDisplayView(std::shared_ptr<IVideoDisplayView> view) = 0;
 
     virtual bool Open(const std::string& url) = 0;

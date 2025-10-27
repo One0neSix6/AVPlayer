@@ -16,7 +16,7 @@ public:
 
     void InitializeGL() override;
     void NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) override;
-    void Render(int width, int height, float red, float green, float blue) override;
+    void Render(int x, int y, int width, int height, float red, float green, float blue) override;
 
     void AddVideoFilter(VideoFilterType type) override;
     void RemoveVideoFilter(VideoFilterType type) override;

@@ -40,7 +40,6 @@ namespace av {
 
     bool DeMuxer::Open(const std::string& url) {
         std::lock_guard<std::mutex> lock(m_formatMutex);
-        // LogDebug("DeMuxer::Open, url = ", url);
         if (avformat_open_input(&m_formatCtx, url.c_str(), nullptr, nullptr) < 0) {
             LogDebug("open input fail");
             return false;
