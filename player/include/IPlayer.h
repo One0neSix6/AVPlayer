@@ -12,7 +12,7 @@
 namespace av {
 
 struct IPlayer {
-    static IPlayer* Create(GLContext& glContext);
+    static IPlayer* Create(std::shared_ptr<GLContext> glContext);
 
     virtual ~IPlayer() = default;
 

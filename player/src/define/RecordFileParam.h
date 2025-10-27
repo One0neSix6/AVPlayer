@@ -2,7 +2,7 @@
 
 namespace av {
 
-struct RecodeFileParam {
+struct RecordFileParam {
     int sampleRate{44100};
     int channels{2};
 

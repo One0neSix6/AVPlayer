@@ -5,13 +5,13 @@
 
 namespace av {
 
-IPlayer* IPlayer::Create(GLContext& glContext) {
+IPlayer* IPlayer::Create(std::shared_ptr<GLContext> glContext) {
     return new Player(glContext);
 }
 
-Player::Player(const GLContext& glContext) : m_glContext(glContext) {
-    m_glContext.Initialize(GLContextIndex::GUI);
-    m_glContext.MakeCurrent(GLContextIndex::GUI);
+Player::Player(std::shared_ptr<GLContext> glContext) : m_glContext(glContext) {
+    m_glContext->Initialize(GLContextIndex::GUI);
+    m_glContext->MakeCurrent(GLContextIndex::GUI);
 
     m_fileReader = std::shared_ptr<IFileReader>(IFileReader::Create());
     m_avSynchronizer = std::make_shared<AVSynchronizer>(m_glContext);
@@ -38,7 +38,7 @@ Player::~Player() {
     m_videoDisplayView = nullptr;
     m_fileWriter = nullptr;
 
-    m_glContext.DoneCurrent(GLContextIndex::GUI);
+    m_glContext->DoneCurrent(GLContextIndex::GUI);
 }
 
 bool Player::Open(const std::string& url) {
@@ -95,7 +95,7 @@ void Player::StartRecording(const std::string& path) {
     }
     std::lock_guard<std::mutex> lock(m_fileWriterMutex);
     m_fileWriter = std::shared_ptr<IFileWriter>(IFileWriter::Create(m_glContext));
-    RecodeFileParam param;
+    RecordFileParam param;
     param.width = m_fileReader->GetVideoWidth();
     param.height = m_fileReader->GetVideoHeight();
     m_recording = m_fileWriter->Start(path, param);

@@ -22,7 +22,7 @@ class Player final : public IPlayer,
                      public IAudioPipeline::Listener,
                      public IVideoPipeline::Listener {
 public:
-    explicit Player(const GLContext& glContext);
+    explicit Player(std::shared_ptr<GLContext> glContext);
     ~Player() override;
 
     // IPlayer
@@ -79,7 +79,7 @@ private:
     std::atomic<bool> m_playing{false};
     std::atomic<bool> m_recording{false};
 
-    GLContext m_glContext;
+    std::shared_ptr<GLContext> m_glContext;
     std::shared_ptr<IVideoDisplayView> m_videoDisplayView;
 };
 

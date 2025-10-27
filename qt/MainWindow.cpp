@@ -20,7 +20,7 @@ void MainWindow::PlayBackListener::NotifyPlaybackTimeChange(double timestamp, do
     }, Qt::QueuedConnection);
 }
 
-MainWindow::MainWindow() : m_sharedContext(av::GLContext(QOpenGLContext::globalShareContext())) {
+MainWindow::MainWindow() : m_sharedContext(std::make_shared<av::GLContext>(QOpenGLContext::globalShareContext())) {
     qDebug() << "[Debug] GUI thread, threadId = " << std::this_thread::get_id;
     m_player = std::shared_ptr<av::IPlayer>(av::IPlayer::Create(m_sharedContext));
     m_player->SetPlaybackListener(std::make_shared<PlayBackListener>(this));

@@ -13,7 +13,7 @@ namespace av {
 
 class VideoPipeline : public IVideoPipeline {
 public:
-    VideoPipeline(GLContext& glContext);
+    VideoPipeline(std::shared_ptr<GLContext> glContext);
     ~VideoPipeline() override;
 
     void SetListener(IVideoPipeline::Listener* listener) override;
@@ -33,7 +33,7 @@ private:
     std::mutex m_queueMutex;
     std::atomic<bool> m_stoped{false};
 
-    GLContext m_glContext;
+    std::shared_ptr<GLContext> m_glContext;
 
     // 使用两个纹理用于双缓冲
     unsigned int m_textureIds[2]{0, 0};

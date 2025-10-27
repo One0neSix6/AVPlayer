@@ -6,10 +6,14 @@ namespace av {
 
 class VideoEncoder : public IVideoEncoder {
 public:
-    VideoEncoder(GLContext& glContext);
+    explicit VideoEncoder(std::shared_ptr<GLContext> glContext);
     ~VideoEncoder() override;
+
+    bool Init(const RecordFileParam& param) override;
+    void SetListener(IVideoEncoder::Listener* listener) override;
+    void NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) override;
 private:
-    GLContext m_glContext;
+    std::shared_ptr<GLContext> m_glContext;
 };
 
 }

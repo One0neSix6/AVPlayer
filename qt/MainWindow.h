@@ -33,7 +33,7 @@ private:
 
     std::shared_ptr<av::IPlayer> m_player;
 
-    av::GLContext m_sharedContext;
+    std::shared_ptr<av::GLContext> m_sharedContext;
     // 拖动进度条时播放回调不更新进度条 value 值
     bool m_userSeeking = false;
 };

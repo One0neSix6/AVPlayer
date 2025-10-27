@@ -8,7 +8,7 @@
 namespace av {
 
 struct IVideoPipeline {
-    static IVideoPipeline* Create(GLContext& glContext);
+    static IVideoPipeline* Create(std::shared_ptr<GLContext> glContext);
     virtual ~IVideoPipeline() = default;
 
     struct Listener {
