@@ -149,7 +149,6 @@ void AudioEncoder::EncodeAudioSamples(std::shared_ptr<IAudioSamples> audioSample
     if (res < 0) {
         return;
     }
-    av_frame_unref(m_avFrame);
     while (true) {
         res = avcodec_receive_packet(m_codecContext, m_avPacket);
         if (res == AVERROR(EAGAIN) || res == AVERROR_EOF) {
@@ -159,7 +158,7 @@ void AudioEncoder::EncodeAudioSamples(std::shared_ptr<IAudioSamples> audioSample
             LogDebug("EncodeAudioSamples receive packet fail");
             return;
         }
-        auto avPacket = std::make_shared<IAVPacket>(m_avPacket);
+        auto avPacket = std::make_shared<IAVPacket>(av_packet_clone(m_avPacket));
         avPacket->timeBase = m_codecContext->time_base;
 
         {
@@ -183,6 +182,7 @@ void AudioEncoder::Destroy() {
     }
     if (m_avFrame) {
         av_frame_free(&m_avFrame);
+        m_avFrame = nullptr;
     }
     if (m_swrContext) {
         swr_free(&m_swrContext);
