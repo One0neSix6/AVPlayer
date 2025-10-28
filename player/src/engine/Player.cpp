@@ -154,6 +154,14 @@ void Player::OnAudioPipelineNotifyAudioSamples(std::shared_ptr<IAudioSamples> au
     if (m_audioSpeaker) {
         m_audioSpeaker->PlayAudioSamples(audioSamples);
     }
+
+    {
+        std::lock_guard<std::mutex> lock(m_fileWriterMutex);
+        if (m_fileWriter && m_recording) {
+            m_fileWriter->NotifyAudioSamples(audioSamples);
+        }
+    }
+
     {
         std::lock_guard<std::mutex> lock(m_playbackListenerMutex);
         if (m_playbackListener) {
@@ -165,6 +173,10 @@ void Player::OnAudioPipelineNotifyAudioSamples(std::shared_ptr<IAudioSamples> au
 
 void Player::OnVideoPipelineNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
     m_videoDisplayView->NotifyVideoFrame(videoFrame);
+    std::lock_guard<std::mutex> lock(m_fileWriterMutex);
+    if (m_fileWriter && m_recording) {
+        m_fileWriter->NotifyVideoFrame(videoFrame);
+    }
 }
 
 void Player::SetPlaybackListener(std::shared_ptr<IPlaybackListener> listener) {

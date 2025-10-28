@@ -48,6 +48,7 @@ void FileWriter::NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
 }
 
 void FileWriter::OnAudioEncoderNotifyPacket(std::shared_ptr<IAVPacket> packet) {
+    LogDebug("FileWriter::OnAudioEncoderNotifyPacket");
     if (m_muxer) {
         m_muxer->NotifyAudioPacket(packet);
     }
@@ -58,4 +59,5 @@ void FileWriter::OnVideoEncoderNotifyPacket(std::shared_ptr<IAVPacket> packet) {
         m_muxer->NotifyVideoPacket(packet);
     }
 }
+
 }
