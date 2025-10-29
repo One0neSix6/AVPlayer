@@ -57,6 +57,8 @@ private:
     SyncNotifier m_notifier;
     std::atomic<bool> m_pause{true};
     std::atomic<bool> m_stoped{false};
+
+    AudioStreamInfo m_audioStreamInfo; // 音频流信息，回调给上层使用
 };
 
 }

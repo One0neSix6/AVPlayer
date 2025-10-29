@@ -43,6 +43,7 @@ public:
     // IFileReader::Listener
     void OnFileReaderNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) override;
     void OnFileReaderNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) override;
+    void OnFileReaderNotifyOpenFileSuccess(const FileParam& param) override;
 
     // AVSynchronizer::Listener
     void OnAVSynchronizerNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) override;
@@ -81,6 +82,8 @@ private:
 
     std::shared_ptr<GLContext> m_glContext;
     std::shared_ptr<IVideoDisplayView> m_videoDisplayView;
+
+    FileParam m_fileParam;
 };
 
 }

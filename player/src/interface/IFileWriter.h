@@ -3,7 +3,7 @@
 #include <string>
 
 #include "GLContext.h"
-#include "../define/RecordFileParam.h"
+#include "../define/FileParam.h"
 #include "../define/IAudioSamples.h"
 #include "../define/IVideoFrame.h"
 
@@ -13,7 +13,7 @@ struct IFileWriter {
     static IFileWriter* Create();
     virtual ~IFileWriter() = default;
 
-    virtual bool Start(const std::string& filePath, const RecordFileParam& param) = 0;
+    virtual bool Start(const std::string& filePath, const FileParam& param) = 0;
     virtual void Stop() = 0;
 
     virtual void NotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) = 0;

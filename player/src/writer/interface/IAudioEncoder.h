@@ -2,7 +2,7 @@
 
 #include <memory>
 
-#include "../define/RecordFileParam.h"
+#include "../define/FileParam.h"
 #include "../define/IAVPacket.h"
 #include "../define/IAudioSamples.h"
 
@@ -18,7 +18,7 @@ struct IAudioEncoder {
         virtual void OnAudioEncoderNotifyFinish() = 0;
     };
 
-    virtual bool Init(const RecordFileParam& param) = 0;
+    virtual bool Init(const AudioStreamInfo& audioStreamInfo) = 0;
     virtual void SetListener(IAudioEncoder::Listener* listener) = 0;
     virtual void NotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) = 0;
 };

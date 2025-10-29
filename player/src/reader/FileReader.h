@@ -26,9 +26,6 @@ public:
     void Stop() override;
     void Seek(double progress, bool isPlay) override;
 
-    int GetVideoWidth() override;
-    int GetVideoHeight() override;
-
     double GetDuration() override;
 private:
     // IDeMuxer::Listener
@@ -38,8 +35,10 @@ private:
     void OnNotifyVideoPacket(std::shared_ptr<IAVPacket> packet) override;
     // IAudioDecoder::Listener
     void OnNotifyAudioSamples(std::shared_ptr<IAudioSamples>) override;
+    void OnNotifySetAudioStreamSuccess(const AudioStreamInfo& info) override;
     // IVideoDecoder::Listener
     void OnNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) override;
+    void OnNotifySetVideoStreamSuccess(const VideoStreamInfo& info) override;
 private:
     // 数据回调
     IFileReader::Listener* m_listener{nullptr};
@@ -51,6 +50,8 @@ private:
     // 解码器
     std::shared_ptr<IAudioDecoder> m_audioDecoder;
     std::shared_ptr<IVideoDecoder> m_videoDecoder;
+
+    FileParam m_fileParam;
 };
 
 }

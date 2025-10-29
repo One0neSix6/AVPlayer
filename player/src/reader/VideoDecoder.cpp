@@ -75,6 +75,16 @@ void VideoDecoder::SetStream(AVStream* stream) {
         LogDebug("sws context is null");
         return;
     }
+    // 将视频流信息回调上层
+    m_videoStreamInfo.width = m_codecContext->width;
+    m_videoStreamInfo.height = m_codecContext->height;
+    m_videoStreamInfo.fps = av_q2d(stream->avg_frame_rate);
+    {
+        std::lock_guard<std::recursive_mutex> listenerLock(m_listenerMutex);
+        if (m_listener) {
+            m_listener->OnNotifySetVideoStreamSuccess(m_videoStreamInfo);
+        }
+    }
     LogDebug("Set video stream success");
 }
 
@@ -102,16 +112,6 @@ void VideoDecoder::Pause() {
 void VideoDecoder::Stop() {
     m_stoped = true;
     m_notifier.Notify();
-}
-
-int VideoDecoder::GetVideoWidth() {
-    std::lock_guard<std::mutex> lock(m_contextMutex);
-    return m_codecContext ? m_codecContext->width : 0;
-}
-
-int VideoDecoder::GetVideoHeight() {
-    std::lock_guard<std::mutex> lock(m_contextMutex);
-    return m_codecContext ? m_codecContext->height : 0;
 }
 
 void VideoDecoder::ThreadLoop() {

@@ -23,12 +23,12 @@ FileWriter::~FileWriter() {
     m_muxer = nullptr;
 }
 
-bool FileWriter::Start(const std::string& filePath, const RecordFileParam& param) {
-    if (!m_audioEncoder->Init(param)) {
+bool FileWriter::Start(const std::string& filePath, const FileParam& param) {
+    if (!m_audioEncoder->Init(param.audioInfo)) {
         LogDebug("init audio encoder fail");
         return false;
     }
-    if (!m_videoEncoder->Init(param)) {
+    if (!m_videoEncoder->Init(param.videoInfo)) {
         LogDebug("init video encoder fail");
         return false;
     }

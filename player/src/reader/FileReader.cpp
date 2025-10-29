@@ -41,7 +41,14 @@ bool FileReader::Open(const std::string& url) {
     if (!m_deMuxer) {
         return false;
     }
-    return m_deMuxer->Open(url);
+    bool res = m_deMuxer->Open(url);
+    if (res) {
+        std::lock_guard<std::recursive_mutex> lock(m_listenerMutex);
+        if (m_listener) {
+            m_listener->OnFileReaderNotifyOpenFileSuccess(m_fileParam);
+        }
+    }
+    return res;
 }
 
 void FileReader::Start() {
@@ -86,14 +93,6 @@ void FileReader::Seek(double progress, bool isPlay) {
     }
 }
 
-int FileReader::GetVideoWidth() {
-    return m_videoDecoder ? m_videoDecoder->GetVideoWidth() : 0;
-}
-
-int FileReader::GetVideoHeight() {
-    return m_videoDecoder ? m_videoDecoder->GetVideoHeight() : 0;
-}
-
 double FileReader::GetDuration() {
     return m_deMuxer ? m_deMuxer->GetDuration() : 0;
 }
@@ -130,6 +129,10 @@ void FileReader::OnNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSample
     }
 }
 
+void FileReader::OnNotifySetAudioStreamSuccess(const AudioStreamInfo& info) {
+    m_fileParam.audioInfo = info;
+}
+
 void FileReader::OnNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
     // LogDebug("OnNotifyVideoFrame call");
     std::lock_guard<std::recursive_mutex> lock(m_listenerMutex);
@@ -137,4 +140,9 @@ void FileReader::OnNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
         m_listener->OnFileReaderNotifyVideoFrame(videoFrame);
     }
 }
+
+void FileReader::OnNotifySetVideoStreamSuccess(const VideoStreamInfo& info) {
+    m_fileParam.videoInfo = info;
+}
+
 }

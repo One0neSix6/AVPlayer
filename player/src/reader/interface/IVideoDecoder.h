@@ -4,6 +4,7 @@
 
 #include "../define/IVideoFrame.h"
 #include "../define/IAVPacket.h"
+#include "../define/FileParam.h"
 
 extern "C" {
 #include "libavformat/avformat.h"
@@ -19,6 +20,7 @@ struct IVideoDecoder {
     struct Listener {
         virtual ~Listener() = default;
         virtual void OnNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) = 0;
+        virtual void OnNotifySetVideoStreamSuccess(const VideoStreamInfo& info) = 0;
     };
 
     virtual void SetListener(IVideoDecoder::Listener* listener) = 0;
@@ -28,9 +30,6 @@ struct IVideoDecoder {
     virtual void Start() = 0;
     virtual void Pause() = 0;
     virtual void Stop() = 0;
-
-    virtual int GetVideoWidth() = 0;
-    virtual int GetVideoHeight() = 0;
 };
 
 }

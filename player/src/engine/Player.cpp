@@ -1,7 +1,7 @@
 #include "Player.h"
 
 #include "../test/debug.h"
-#include "../define/RecordFileParam.h"
+#include "../define/FileParam.h"
 
 namespace av {
 
@@ -51,7 +51,7 @@ bool Player::Open(const std::string& url) {
     {
         std::lock_guard<std::mutex> lock(m_openFileListenerMutex);
         if (m_openFileListener) {
-            m_openFileListener->NotifyOpenFileSuccess(m_fileReader->GetVideoWidth(), m_fileReader->GetVideoHeight());
+            m_openFileListener->NotifyOpenFileSuccess(m_fileParam.videoInfo.width, m_fileParam.videoInfo.height);
         }
     }
     return true;
@@ -95,10 +95,7 @@ void Player::StartRecording(const std::string& path) {
     }
     std::lock_guard<std::mutex> lock(m_fileWriterMutex);
     m_fileWriter = std::shared_ptr<IFileWriter>(IFileWriter::Create());
-    RecordFileParam param;
-    param.width = m_fileReader->GetVideoWidth();
-    param.height = m_fileReader->GetVideoHeight();
-    m_recording = m_fileWriter->Start(path, param);
+    m_recording = m_fileWriter->Start(path, m_fileParam);
 }
 
 void Player::StopRecording() {
@@ -132,6 +129,10 @@ void Player::OnFileReaderNotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFram
     if (m_avSynchronizer) {
         m_avSynchronizer->NotifyVideoFrame(videoFrame);
     }
+}
+
+void Player::OnFileReaderNotifyOpenFileSuccess(const FileParam& param) {
+    m_fileParam = param;
 }
 
 void Player::OnAVSynchronizerNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) {

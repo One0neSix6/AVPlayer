@@ -28,7 +28,7 @@ VideoEncoder::~VideoEncoder() {
     Destroy();
 }
 
-bool VideoEncoder::Init(const RecordFileParam& param) {
+bool VideoEncoder::Init(const VideoStreamInfo& videoStreamInfo) {
     // 编码器 & 编码器上下文
     AVCodec* codec = avcodec_find_encoder(AV_CODEC_ID_H264);
     if (codec == nullptr) {
@@ -41,14 +41,15 @@ bool VideoEncoder::Init(const RecordFileParam& param) {
         return false;
     }
     // 编码器上下文参数信息
-    m_codecContext->width = param.width;
-    m_codecContext->height = param.height;
+    m_codecContext->width = videoStreamInfo.width;
+    m_codecContext->height = videoStreamInfo.height;
     m_codecContext->pix_fmt = AV_PIX_FMT_YUV420P;
     av_opt_set(m_codecContext->priv_data, "preset", "medium", 0);
     av_opt_set(m_codecContext->priv_data, "crf", "23", 0);
-    m_codecContext->time_base = {1, param.fps};
-    m_codecContext->framerate = {param.fps, 1};
-    m_codecContext->gop_size = param.fps;
+    int fps = static_cast<int>(videoStreamInfo.fps);
+    m_codecContext->time_base = {1, fps};
+    m_codecContext->framerate = {fps, 1};
+    m_codecContext->gop_size = fps;
     m_codecContext->max_b_frames = 1;
     // 开启编码器
     if (avcodec_open2(m_codecContext, codec, nullptr) < 0) {

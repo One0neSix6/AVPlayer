@@ -29,9 +29,6 @@ public:
     void Start() override;
     void Pause() override;
     void Stop() override;
-
-    int GetVideoWidth() override;
-    int GetVideoHeight() override;
 private:
     void ThreadLoop();
     void CheckFlushPacket();
@@ -62,6 +59,8 @@ private:
 
     std::atomic<bool> m_pause{true};
     std::atomic<bool> m_stoped{false};
+
+    VideoStreamInfo m_videoStreamInfo; // 视频流信息，回调给上层使用
 };
 
 }

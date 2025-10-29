@@ -21,7 +21,7 @@ public:
     explicit VideoEncoder();
     ~VideoEncoder() override;
 
-    bool Init(const RecordFileParam& param) override;
+    bool Init(const VideoStreamInfo& videoStreamInfo) override;
     void SetListener(IVideoEncoder::Listener* listener) override;
     void NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) override;
 private:

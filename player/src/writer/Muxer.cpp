@@ -23,7 +23,7 @@ Muxer::~Muxer() {
     }
 }
 
-bool Muxer::Init(const std::string& filePath, const RecordFileParam& param) {
+bool Muxer::Init(const std::string& filePath, const FileParam& param) {
     std::lock_guard<std::mutex> lock(m_formatContextMutex);
     // 创建输出上下文
     if (avformat_alloc_output_context2(&m_formatContext, nullptr, "mp4", filePath.c_str()) < 0) {
@@ -47,10 +47,10 @@ bool Muxer::Init(const std::string& filePath, const RecordFileParam& param) {
     if (codec) {
         AVCodecContext* codecContext = avcodec_alloc_context3(codec);
         if (codecContext) {
-            codecContext->sample_rate = param.sampleRate;
-            codecContext->channel_layout = av_get_default_channel_layout(param.channels);
-            codecContext->time_base = {1, param.sampleRate};
-            codecContext->channels = param.channels;
+            codecContext->sample_rate = param.audioInfo.sampleRate;
+            codecContext->channel_layout = av_get_default_channel_layout(param.audioInfo.channels);
+            codecContext->time_base = {1, param.audioInfo.sampleRate};
+            codecContext->channels = param.audioInfo.channels;
             codecContext->sample_fmt = AV_SAMPLE_FMT_FLTP;
             codecContext->bit_rate = 128000;
             codecContext->frame_size = 1024;
@@ -66,13 +66,14 @@ bool Muxer::Init(const std::string& filePath, const RecordFileParam& param) {
     if (codec) {
         AVCodecContext* codecContext = avcodec_alloc_context3(codec);
         if (codecContext) {
-            codecContext->width = param.width;
-            codecContext->height = param.height;
+            codecContext->width = param.videoInfo.width;
+            codecContext->height = param.videoInfo.height;
             av_opt_set(codecContext->priv_data, "preset", "medium", 0);
             av_opt_set(codecContext->priv_data, "crf", "23", 0);
-            codecContext->time_base = {1, param.fps};
-            codecContext->framerate = {param.fps, 1};
-            codecContext->gop_size = param.fps;
+            int fps = static_cast<int>(param.videoInfo.fps);
+            codecContext->time_base = {1, fps};
+            codecContext->framerate = {fps, 1};
+            codecContext->gop_size = fps;
             codecContext->max_b_frames = 1;
             codecContext->pix_fmt = AV_PIX_FMT_YUV420P;
             if (avcodec_open2(codecContext, codec, nullptr) == 0) {

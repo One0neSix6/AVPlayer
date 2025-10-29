@@ -16,7 +16,7 @@ public:
     explicit FileWriter();
     ~FileWriter() override;
 
-    bool Start(const std::string &filePath, const RecordFileParam &param) override;
+    bool Start(const std::string &filePath, const FileParam& param) override;
     void Stop() override;
 
     // IFileWriter

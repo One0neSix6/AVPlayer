@@ -73,6 +73,15 @@ void AudioDecoder::SetStream(AVStream* stream) {
         return;
     }
     m_timeBase = stream->time_base;
+    // 将音频流信息回调上层
+    m_audioStreamInfo.sampleRate = m_codecContext->sample_rate;
+    m_audioStreamInfo.channels = m_codecContext->channels;
+    {
+        std::lock_guard<std::recursive_mutex> listenerLock(m_listenerMutex);
+        if (m_listener) {
+            m_listener->OnNotifySetAudioStreamSuccess(m_audioStreamInfo);
+        }
+    }
     LogDebug("Set audio stream success");
 }
 

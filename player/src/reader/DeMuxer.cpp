@@ -65,6 +65,7 @@ namespace av {
         }
         if (m_audioStream.index == -1 || m_videoStream.index == -1) {
             LogWarn("audio or video stream not found");
+            return false;
         }
         return true;
     }

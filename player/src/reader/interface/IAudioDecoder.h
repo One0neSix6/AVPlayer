@@ -4,6 +4,7 @@
 
 #include "../define/IAudioSamples.h"
 #include "../define/IAVPacket.h"
+#include "../define/FileParam.h"
 
 extern "C" {
 #include "libavformat/avformat.h"
@@ -21,6 +22,7 @@ struct IAudioDecoder {
     struct Listener {
         virtual ~Listener() = default;
         virtual void OnNotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) = 0;
+        virtual void OnNotifySetAudioStreamSuccess(const AudioStreamInfo& info) = 0;
     };
 
     virtual void SetListener(IAudioDecoder::Listener* listener) = 0;
