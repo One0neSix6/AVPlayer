@@ -14,11 +14,14 @@ public:
 private slots:
     void onImportButtonClicked();
     void onPlayButtonClicked();
+
+
     void onExportButtonClicked();
     void onVideoFilterFlipVerticalButtonClicked();
     void onVideoFilterGrayButtonClicked();
     void onVideoFilterInvertButtonClicked();
 private:
+    void RemoveAllVideoFilter();
     void SetButtonsEnabled(bool enabled);
 private:
     QPushButton* m_buttonImport{nullptr};

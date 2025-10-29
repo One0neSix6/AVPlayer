@@ -122,51 +122,58 @@ void ControllerWidget::onExportButtonClicked() {
             QMessageBox::information(nullptr, "提示", "请先设置文件导出路径！");
             return;
         }
+        RemoveAllVideoFilter();
         m_player->StartRecording(m_exportPath.toStdString());
         m_buttonExport->setText("停止录制");
     }
 }
 
 void ControllerWidget::onVideoFilterFlipVerticalButtonClicked() {
+    if (!m_player) {
+        return;
+    }
     if (m_buttonVideoFilterFlipVertical->text() == "添加垂直翻转滤镜") {
-        if (m_player) {
-            m_player->AddVideoFilter(av::VideoFilterType::FlipVertical);
-        }
+        m_player->AddVideoFilter(av::VideoFilterType::FlipVertical);
         m_buttonVideoFilterFlipVertical->setText("移除垂直翻转滤镜");
     } else {
-        if (m_player) {
-            m_player->RemoveVideoFilter(av::VideoFilterType::FlipVertical);
-        }
+        m_player->RemoveVideoFilter(av::VideoFilterType::FlipVertical);
         m_buttonVideoFilterFlipVertical->setText("添加垂直翻转滤镜");
     }
 }
 
 void ControllerWidget::onVideoFilterGrayButtonClicked() {
+    if (!m_player) {
+        return;
+    }
     if (m_buttonVideoFilterGray->text() == "添加黑白滤镜") {
-        if (m_player) {
-            m_player->AddVideoFilter(av::VideoFilterType::Gray);
-        }
+        m_player->AddVideoFilter(av::VideoFilterType::Gray);
         m_buttonVideoFilterGray->setText("移除黑白滤镜");
     } else {
-        if (m_player) {
-            m_player->RemoveVideoFilter(av::VideoFilterType::Gray);
-        }
+        m_player->RemoveVideoFilter(av::VideoFilterType::Gray);
         m_buttonVideoFilterGray->setText("添加黑白滤镜");
     }
 }
 
 void ControllerWidget::onVideoFilterInvertButtonClicked() {
+    if (!m_player) {
+        return;
+    }
     if (m_buttonVideoFilterInvert->text() == "添加反色滤镜") {
-        if (m_player) {
-            m_player->AddVideoFilter(av::VideoFilterType::Invent);
-        }
+        m_player->AddVideoFilter(av::VideoFilterType::Invent);
         m_buttonVideoFilterInvert->setText("移除反色滤镜");
     } else {
-        if (m_player) {
-            m_player->RemoveVideoFilter(av::VideoFilterType::Invent);
-        }
+        m_player->RemoveVideoFilter(av::VideoFilterType::Invent);
         m_buttonVideoFilterInvert->setText("添加反色滤镜");
     }
+}
+
+void ControllerWidget::RemoveAllVideoFilter() {
+    m_player->RemoveVideoFilter(av::VideoFilterType::FlipVertical);
+    m_buttonVideoFilterFlipVertical->setText("添加垂直翻转滤镜");
+    m_player->RemoveVideoFilter(av::VideoFilterType::Gray);
+    m_buttonVideoFilterGray->setText("添加黑白滤镜");
+    m_player->RemoveVideoFilter(av::VideoFilterType::Invent);
+    m_buttonVideoFilterInvert->setText("添加反色滤镜");
 }
 
 void ControllerWidget::SetButtonsEnabled(bool enabled) {
