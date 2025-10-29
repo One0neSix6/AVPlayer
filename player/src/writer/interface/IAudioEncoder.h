@@ -15,6 +15,7 @@ struct IAudioEncoder {
     struct Listener {
         virtual ~Listener() = default;
         virtual void OnAudioEncoderNotifyPacket(std::shared_ptr<IAVPacket> packet) = 0;
+        virtual void OnAudioEncoderNotifyFinish() = 0;
     };
 
     virtual bool Init(const RecordFileParam& param) = 0;

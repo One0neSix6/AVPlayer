@@ -117,7 +117,7 @@ void AudioEncoder::ThreadLoop() {
             }
         }
         if (audioSamples) {
-            EncodeAudioSamples(audioSamples);
+            audioSamples->flags & AVFrameFlag::kEos ? EncodeFinish() : EncodeAudioSamples(audioSamples);
         }
     }
     std::lock_guard<std::mutex> lock(m_queueMutex);
@@ -169,6 +169,35 @@ void AudioEncoder::EncodeAudioSamples(std::shared_ptr<IAudioSamples> audioSample
         }
         av_packet_unref(m_avPacket);
     }
+}
+
+void AudioEncoder::EncodeFinish() {
+    int res = avcodec_send_frame(m_codecContext, nullptr);
+    if (res < 0) {
+        return;
+    }
+    while (true) {
+        res = avcodec_receive_packet(m_codecContext, m_avPacket);
+        if (res == AVERROR(EAGAIN) || res == AVERROR_EOF) {
+            return;
+        }
+        if (res < 0) {
+            LogDebug("EncodeAudioSamples receive packet fail");
+            return;
+        }
+        auto avPacket = std::make_shared<IAVPacket>(av_packet_clone(m_avPacket));
+        avPacket->timeBase = m_codecContext->time_base;
+
+        {
+            std::lock_guard<std::mutex> lock(m_listenerMutex);
+            if (m_listener) {
+                m_listener->OnAudioEncoderNotifyPacket(avPacket);
+            }
+        }
+        av_packet_unref(m_avPacket);
+    }
+    std::lock_guard<std::mutex> lock(m_listenerMutex);
+    m_listener->OnAudioEncoderNotifyFinish();
 }
 
 void AudioEncoder::Destroy() {

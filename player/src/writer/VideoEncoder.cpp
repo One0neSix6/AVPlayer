@@ -8,11 +8,11 @@ extern "C" {
 
 namespace av {
 
-IVideoEncoder* IVideoEncoder::Create(std::shared_ptr<GLContext> glContext) {
-    return new VideoEncoder(glContext);
+IVideoEncoder* IVideoEncoder::Create() {
+    return new VideoEncoder();
 }
 
-VideoEncoder::VideoEncoder(std::shared_ptr<GLContext> glContext) : m_glContext(glContext) {
+VideoEncoder::VideoEncoder() {
     m_thread = std::thread(&VideoEncoder::ThreadLoop, this);
     LogDebug("VideoEncoder thread create success, threadId = ", m_thread.get_id());
 }
@@ -122,7 +122,7 @@ void VideoEncoder::ThreadLoop() {
             }
         }
         if (frame) {
-            EncodeVideoFrame(frame);
+            frame->flags & AVFrameFlag::kEos ? EncodeVideoFinish() : EncodeVideoFrame(frame);
         }
     }
     {
@@ -146,7 +146,7 @@ void VideoEncoder::EncodeVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
         LogDebug("video encoder sws scale fail");
         return;
     }
-    m_avFrame->pts = ++m_pts;
+    m_avFrame->pts = m_pts++;
     // 编码
     res = avcodec_send_frame(m_codecContext, m_avFrame);
     if (res < 0) {
@@ -170,6 +170,33 @@ void VideoEncoder::EncodeVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
         }
         av_packet_unref(m_avPacket);
     }
+}
+
+void VideoEncoder::EncodeVideoFinish() {
+    int res = avcodec_send_frame(m_codecContext, nullptr);
+    if (res < 0) {
+        LogDebug("video encoder send frame fail");
+        return;
+    }
+    while (true) {
+        res = avcodec_receive_packet(m_codecContext, m_avPacket);
+        if (res == AVERROR(EAGAIN) || res == AVERROR_EOF) {
+            return;
+        }
+        if (res < 0) {
+            LogDebug("video encoder receive packet fail");
+            return;
+        }
+        auto avPacket = std::make_shared<IAVPacket>(av_packet_clone(m_avPacket));
+        avPacket->timeBase = m_codecContext->time_base;
+        std::lock_guard<std::mutex> lock(m_listenerMutex);
+        if (m_listener) {
+            m_listener->OnVideoEncoderNotifyPacket(avPacket);
+        }
+        av_packet_unref(m_avPacket);
+    }
+    std::lock_guard<std::mutex> lock(m_listenerMutex);
+    m_listener->OnVideoEncoderNotifyFinish();
 }
 
 void VideoEncoder::Destroy() {

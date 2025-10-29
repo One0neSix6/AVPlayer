@@ -26,6 +26,7 @@ public:
 private:
     void ThreadLoop();
     void EncodeAudioSamples(std::shared_ptr<IAudioSamples> audioSamples);
+    void EncodeFinish();
     void Destroy();
 private:
     IAudioEncoder::Listener* m_listener{nullptr};

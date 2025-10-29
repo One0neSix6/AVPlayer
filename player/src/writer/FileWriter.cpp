@@ -4,13 +4,13 @@
 
 namespace av {
 
-IFileWriter* IFileWriter::Create(std::shared_ptr<GLContext> glContext) {
-    return new FileWriter(glContext);
+IFileWriter* IFileWriter::Create() {
+    return new FileWriter();
 }
 
-FileWriter::FileWriter(std::shared_ptr<GLContext> glContext) {
+FileWriter::FileWriter() {
     m_audioEncoder = std::shared_ptr<IAudioEncoder>(IAudioEncoder::Create());
-    m_videoEncoder = std::shared_ptr<IVideoEncoder>(IVideoEncoder::Create(glContext));
+    m_videoEncoder = std::shared_ptr<IVideoEncoder>(IVideoEncoder::Create());
     m_muxer = std::shared_ptr<IMuxer>(IMuxer::Create());
 
     m_audioEncoder->SetListener(this);
@@ -24,15 +24,24 @@ FileWriter::~FileWriter() {
 }
 
 bool FileWriter::Start(const std::string& filePath, const RecordFileParam& param) {
-    auto res1 = m_audioEncoder->Init(param);
-    auto res2 = m_videoEncoder->Init(param);
-    auto res3 = m_muxer->Init(filePath, param);
-    LogDebug("FileWriter Start, AudioEncoder init: ", res1, ", VideoEncoder init: ", res2, ", Muxer init: ", res3);
-    return res1 && res2 && res3;
+    if (!m_audioEncoder->Init(param)) {
+        LogDebug("init audio encoder fail");
+        return false;
+    }
+    if (!m_videoEncoder->Init(param)) {
+        LogDebug("init video encoder fail");
+        return false;
+    }
+    if (!m_muxer->Init(filePath, param)) {
+        LogDebug("init muxer fail");
+        return false;
+    }
+    return true;
 }
 
 void FileWriter::Stop() {
-
+    NotifyAudioFinish();
+    NotifyVideoFinish();
 }
 
 void FileWriter::NotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) {
@@ -47,10 +56,28 @@ void FileWriter::NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
     }
 }
 
+void FileWriter::NotifyAudioFinish() {
+    auto audioSamples = std::make_shared<IAudioSamples>();
+    audioSamples->flags |= AVFrameFlag::kEos;
+    NotifyAudioSamples(audioSamples);
+}
+
+void FileWriter::NotifyVideoFinish() {
+    auto videoFrame = std::make_shared<IVideoFrame>();
+    videoFrame->flags |= AVFrameFlag::kEos;
+    NotifyVideoFrame(videoFrame);
+}
+
 void FileWriter::OnAudioEncoderNotifyPacket(std::shared_ptr<IAVPacket> packet) {
     // LogDebug("FileWriter::OnAudioEncoderNotifyPacket");
     if (m_muxer) {
         m_muxer->NotifyAudioPacket(packet);
+    }
+}
+
+void FileWriter::OnAudioEncoderNotifyFinish() {
+    if (m_muxer) {
+        m_muxer->NotifyAudioFinish();
     }
 }
 
@@ -61,4 +88,9 @@ void FileWriter::OnVideoEncoderNotifyPacket(std::shared_ptr<IAVPacket> packet) {
     }
 }
 
+void FileWriter::OnVideoEncoderNotifyFinish() {
+    if (m_muxer) {
+        m_muxer->NotifyVideoFinish();
+    }
+}
 }

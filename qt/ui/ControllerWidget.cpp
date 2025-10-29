@@ -26,12 +26,22 @@ ControllerWidget::ControllerWidget(QWidget* parent, std::shared_ptr<av::IPlayer>
     // 初始化设置导出路径
     m_buttonExportPath = new QPushButton("设置导出路径", this);
     connect(m_buttonExportPath, &QPushButton::clicked, this, [this]() -> void {
-        QString dirName = QFileDialog::getSaveFileName(
-            this, tr("设置导出路径"), QStandardPaths::writableLocation(QStandardPaths::DownloadLocation));
-        if (dirName.isEmpty()) {
-            return;
+        QString fileName = QFileDialog::getSaveFileName(
+            this,
+            tr("选择导出文件"),
+            QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) + "/output.mp4",  // 默认路径+文件名
+            tr("MP4 文件 (*.mp4)")   // 文件类型过滤器
+        );
+
+        if (fileName.isEmpty()) {
+            return; // 用户取消
         }
-        m_exportPath = dirName;
+
+        // 如果用户没有手动输入 .mp4 后缀，则自动补上
+        if (!fileName.endsWith(".mp4", Qt::CaseInsensitive)) {
+            fileName += ".mp4";
+        }
+        m_exportPath = fileName;
     });
 
     // 初始化视频滤镜按钮 - 垂直翻转

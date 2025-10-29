@@ -94,7 +94,7 @@ void Player::StartRecording(const std::string& path) {
         return;
     }
     std::lock_guard<std::mutex> lock(m_fileWriterMutex);
-    m_fileWriter = std::shared_ptr<IFileWriter>(IFileWriter::Create(m_glContext));
+    m_fileWriter = std::shared_ptr<IFileWriter>(IFileWriter::Create());
     RecordFileParam param;
     param.width = m_fileReader->GetVideoWidth();
     param.height = m_fileReader->GetVideoHeight();

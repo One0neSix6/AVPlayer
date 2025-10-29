@@ -8,12 +8,13 @@
 namespace av {
 
 struct IVideoEncoder {
-    static IVideoEncoder* Create(std::shared_ptr<GLContext> glContext);
+    static IVideoEncoder* Create();
     virtual ~IVideoEncoder() = default;
 
     struct Listener {
         virtual ~Listener() = default;
         virtual void OnVideoEncoderNotifyPacket(std::shared_ptr<IAVPacket> packet) = 0;
+        virtual void OnVideoEncoderNotifyFinish() = 0;
     };
 
     virtual bool Init(const RecordFileParam& param) = 0;

@@ -15,6 +15,9 @@ struct IMuxer {
     virtual bool Init(const std::string& filePath, const RecordFileParam& param) = 0;
     virtual void NotifyAudioPacket(std::shared_ptr<IAVPacket> packet) = 0;
     virtual void NotifyVideoPacket(std::shared_ptr<IAVPacket> packet) = 0;
+
+    virtual void NotifyAudioFinish() = 0;
+    virtual void NotifyVideoFinish() = 0;
 };
 
 }

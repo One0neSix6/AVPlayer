@@ -18,7 +18,7 @@ namespace av {
 
 class VideoEncoder : public IVideoEncoder {
 public:
-    explicit VideoEncoder(std::shared_ptr<GLContext> glContext);
+    explicit VideoEncoder();
     ~VideoEncoder() override;
 
     bool Init(const RecordFileParam& param) override;
@@ -27,10 +27,9 @@ public:
 private:
     void ThreadLoop();
     void EncodeVideoFrame(std::shared_ptr<IVideoFrame> videoFrame);
+    void EncodeVideoFinish();
     void Destroy();
 private:
-    std::shared_ptr<GLContext> m_glContext;
-
     IVideoEncoder::Listener* m_listener{nullptr};
     std::mutex m_listenerMutex;
 
