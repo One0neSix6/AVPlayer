@@ -2,7 +2,7 @@
 
 #include <memory>
 #include <mutex>
-#include <list>
+#include <deque>
 #include <thread>
 #include <atomic>
 
@@ -51,8 +51,8 @@ private:
 
     // 接收 Player 传入的还没同步的音视频原始数据的队列
     std::mutex m_queueMutex;
-    std::list<std::shared_ptr<IAudioSamples>> m_audioQueue;
-    std::list<std::shared_ptr<IVideoFrame>> m_videoQueue;
+    std::deque<std::shared_ptr<IAudioSamples>> m_audioQueue;
+    std::deque<std::shared_ptr<IVideoFrame>> m_videoQueue;
 
     std::thread m_thread; // 音画同步线程
     std::atomic<bool> m_stoped{false};

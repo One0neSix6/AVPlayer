@@ -1,7 +1,7 @@
 #pragma once
 
 #include <mutex>
-#include <list>
+#include <deque>
 #include <functional>
 #include <thread>
 #include <atomic>
@@ -48,7 +48,7 @@ private:
     AVRational m_timeBase{AVRational{1, 1}};
     // AVPacket 队列
     std::mutex m_packetQueueMutex;
-    std::list<std::shared_ptr<IAVPacket>> m_packetQueue;
+    std::deque<std::shared_ptr<IAVPacket>> m_packetQueue;
     // 缓冲区相关
     std::atomic<int> m_pipelineResourceCount{3}; // 可用缓冲区大小
     std::shared_ptr<std::function<void()>> m_pipelineReleaseCallback;

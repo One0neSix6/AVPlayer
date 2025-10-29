@@ -3,7 +3,7 @@
 #include <memory>
 #include <thread>
 #include <mutex>
-#include <list>
+#include <deque>
 #include <atomic>
 
 #include "interface/IVideoEncoder.h"
@@ -38,7 +38,7 @@ private:
     AVFrame* m_avFrame{nullptr};
     SwsContext* m_swsContext{nullptr};
 
-    std::list<std::shared_ptr<IVideoFrame>> m_videoQueue;
+    std::deque<std::shared_ptr<IVideoFrame>> m_videoQueue;
     std::mutex m_queueMutex;
 
     std::thread m_thread;

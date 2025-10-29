@@ -2,7 +2,7 @@
 
 #include <mutex>
 #include <thread>
-#include <list>
+#include <deque>
 #include <atomic>
 
 #include "../interface/IVideoPipeline.h"
@@ -29,7 +29,7 @@ private:
     SyncNotifier m_notifier;
     std::thread m_thread;
 
-    std::list<std::shared_ptr<IVideoFrame>> m_queue;
+    std::deque<std::shared_ptr<IVideoFrame>> m_queue;
     std::mutex m_queueMutex;
     std::atomic<bool> m_stoped{false};
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <list>
+#include <deque>
 #include <memory>
 #include <mutex>
 
@@ -26,7 +26,7 @@ private:
     qint64 writeData(const char* data, qint64 len) override;
     qint64 bytesAvailable() const override;
 private:
-    std::list<std::shared_ptr<IAudioSamples>> m_audioQueue;
+    std::deque<std::shared_ptr<IAudioSamples>> m_audioQueue;
     mutable std::mutex m_audioQueueMutex;
 
     QMediaDevices* m_mediaDevices{nullptr};

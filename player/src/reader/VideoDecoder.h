@@ -4,7 +4,7 @@
 #include "../utils/SyncNotifier.h"
 
 #include <mutex>
-#include <list>
+#include <deque>
 #include <thread>
 #include <functional>
 #include <atomic>
@@ -50,7 +50,7 @@ private:
     AVRational m_timeBase{AVRational{1, 1}};
 
     // AVPacket 队列
-    std::list<std::shared_ptr<IAVPacket>> m_packetQueue;
+    std::deque<std::shared_ptr<IAVPacket>> m_packetQueue;
     std::mutex m_packetQueueMutex;
 
     std::thread m_thread;

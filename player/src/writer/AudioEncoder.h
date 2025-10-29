@@ -2,7 +2,7 @@
 
 #include <mutex>
 #include <thread>
-#include <list>
+#include <deque>
 #include <atomic>
 
 #include "interface/IAudioEncoder.h"
@@ -39,7 +39,7 @@ private:
 
     std::thread m_thread;
 
-    std::list<std::shared_ptr<IAudioSamples>> m_audioQueue;
+    std::deque<std::shared_ptr<IAudioSamples>> m_audioQueue;
     std::mutex m_queueMutex;
     SyncNotifier m_notifier;
     std::atomic<bool> m_stoped{false}; // 停止采集标记
