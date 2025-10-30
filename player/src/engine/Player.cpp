@@ -5,11 +5,11 @@
 
 namespace av {
 
-IPlayer* IPlayer::Create(std::shared_ptr<GLContext> glContext) {
-    return new Player(glContext);
+IPlayer* IPlayer::Create(QOpenGLContext* context) {
+    return new Player(context);
 }
 
-Player::Player(std::shared_ptr<GLContext> glContext) : m_glContext(glContext) {
+Player::Player(QOpenGLContext* context) : m_glContext(std::make_shared<GLContext>(context)) {
     m_glContext->Initialize(GLContextIndex::GUI);
     m_glContext->MakeCurrent(GLContextIndex::GUI);
 

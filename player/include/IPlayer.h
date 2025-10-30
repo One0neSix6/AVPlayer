@@ -3,8 +3,9 @@
 #include <string>
 #include <memory>
 
+#include <QOpenGLContext>
+
 #include "IPlaybackListener.h"
-#include "GLContext.h"
 #include "IVideoDisplayView.h"
 #include "IVideoFilter.h"
 #include "IOpenFileListener.h"
@@ -12,7 +13,7 @@
 namespace av {
 
 struct IPlayer {
-    static IPlayer* Create(std::shared_ptr<GLContext> glContext);
+    static IPlayer* Create(QOpenGLContext* context);
 
     virtual ~IPlayer() = default;
 

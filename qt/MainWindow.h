@@ -2,13 +2,11 @@
 
 #include <memory>
 
-#include <QMainWindow>
 #include <QSlider>
 
 #include "ui/ControlWidget.h"
 #include "ui/PlayerWidget.h"
 #include "IPlayer.h"
-#include "GLContext.h"
 
 class MainWindow final : public QWidget {
     Q_OBJECT
@@ -33,7 +31,6 @@ private:
 
     std::shared_ptr<av::IPlayer> m_player;
 
-    std::shared_ptr<av::GLContext> m_sharedContext;
     // 拖动进度条时播放回调不更新进度条 value 值
     bool m_userSeeking = false;
 };

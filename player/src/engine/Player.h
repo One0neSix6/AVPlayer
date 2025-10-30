@@ -22,7 +22,7 @@ class Player final : public IPlayer,
                      public IAudioPipeline::Listener,
                      public IVideoPipeline::Listener {
 public:
-    explicit Player(std::shared_ptr<GLContext> glContext);
+    explicit Player(QOpenGLContext* context);
     ~Player() override;
 
     // IPlayer

@@ -2,7 +2,7 @@
 
 #include <string>
 
-#include "GLContext.h"
+#include "../engine/GLContext.h"
 #include "../define/FileParam.h"
 #include "../define/IAudioSamples.h"
 #include "../define/IVideoFrame.h"
