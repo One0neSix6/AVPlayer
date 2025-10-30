@@ -58,6 +58,8 @@ private:
 
     SyncNotifier m_notifier;
     std::thread m_thread;
+
+    double m_duration{0}; // 文件时长，单位： s
 };
 
 }

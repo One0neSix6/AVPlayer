@@ -48,6 +48,7 @@ namespace av {
             LogDebug("find stream info fail");
             return false;
         }
+        m_duration = static_cast<double>(m_formatCtx->duration) / AV_TIME_BASE;
         for (int i = 0; i < m_formatCtx->nb_streams; ++i) {
             if (m_formatCtx->streams[i]->codecpar->codec_type == AVMEDIA_TYPE_AUDIO) {
                 m_audioStream.index = i;
@@ -93,11 +94,7 @@ namespace av {
     }
 
     double DeMuxer::GetDuration() {
-        std::lock_guard<std::mutex> lock(m_formatMutex);
-        if (!m_formatCtx) {
-            return 0;
-        }
-        return static_cast<double>(m_formatCtx->duration / AV_TIME_BASE);
+        return m_duration;
     }
 
     void DeMuxer::ThreadLoop() {
