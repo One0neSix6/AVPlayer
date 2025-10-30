@@ -1,7 +1,6 @@
 [requires]
 ffmpeg/4.4.4
 opencv/4.12.0
-stb/cci.20240531
 glm/cci.20230113
 
 [generators]

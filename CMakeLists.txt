@@ -17,6 +17,7 @@ if (CMAKE_BUILD_TYPE STREQUAL Debug)
 endif ()
 
 if (MSVC)
+    add_link_options(/ignore:4099)
     add_compile_options(/utf-8)
     add_compile_options(/permissive-) # Qt 要求开启 严格标准兼容模式（/permissive-） 才能正确解析模板和 inline 函数。
     add_compile_options(/utf-8 /Zc:__cplusplus) # 确保 MSVC 识别出 __cplusplus 的正确值
@@ -34,11 +35,9 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets OpenGL OpenGLWidgets Multi
 # 使用 CONFIG 模式查找 Conan 包
 find_package(ffmpeg CONFIG REQUIRED)
 find_package(OpenCV CONFIG REQUIRED)
-find_package(stb CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 include_directories(
         ${ffmpeg_INCLUDE_DIRS}
-        ${stb_INCLUDE_DIRS}
         ${Qt6_INCLUDES}
         ${Qt6OpenGL_INCLUDE_DIRS}
         ${Qt6OpenGLWidgets_INCLUDE_DIRS}
@@ -61,7 +60,7 @@ add_library(${PROJECT_NAME} STATIC ${LIBRARY_SOURCE_FILES})
 # 为静态库设置包含目录
 target_include_directories(${PROJECT_NAME} PUBLIC ${INCLUDE_DIRS})
 # 为静态库添加链接库（统一命名空间，防止 Conan 版本差异）
-target_link_libraries(${PROJECT_NAME} PRIVATE ffmpeg::ffmpeg opencv::opencv stb::stb glm::glm)
+target_link_libraries(${PROJECT_NAME} PRIVATE ffmpeg::ffmpeg opencv::opencv glm::glm)
 
 # QtDemo 可执行文件
 file(GLOB_RECURSE DEMO_SOURCE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/*.cpp)
