@@ -6,11 +6,11 @@
 
 #include "IPlayer.h"
 
-class ControllerWidget final : public QWidget {
+class ControlWidget final : public QWidget {
     Q_OBJECT
 public:
-    explicit ControllerWidget(QWidget* parent, std::shared_ptr<av::IPlayer> player);
-    ~ControllerWidget() override = default;
+    explicit ControlWidget(QWidget* parent, std::shared_ptr<av::IPlayer> player);
+    ~ControlWidget() override = default;
 private slots:
     void onImportButtonClicked();
     void onPlayButtonClicked();

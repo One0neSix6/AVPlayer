@@ -5,7 +5,7 @@
 #include <QMainWindow>
 #include <QSlider>
 
-#include "ui/ControllerWidget.h"
+#include "ui/ControlWidget.h"
 #include "ui/PlayerWidget.h"
 #include "IPlayer.h"
 #include "GLContext.h"
@@ -28,7 +28,7 @@ private:
     };
 private:
     PlayerWidget* m_playerWidget{nullptr};
-    ControllerWidget* m_controllerWidget{nullptr};
+    ControlWidget* m_ControlWidget{nullptr};
     QSlider* m_progressSlider{nullptr};
 
     std::shared_ptr<av::IPlayer> m_player;

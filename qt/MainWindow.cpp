@@ -53,8 +53,8 @@ MainWindow::MainWindow() : m_sharedContext(std::make_shared<av::GLContext>(QOpen
     vbox->addWidget(m_progressSlider);
 
     // 添加播放控件
-    m_controllerWidget = new ControllerWidget(this, m_player);
-    vbox->addWidget(m_controllerWidget);
+    m_ControlWidget = new ControlWidget(this, m_player);
+    vbox->addWidget(m_ControlWidget);
 
     // 设置窗口最小尺寸
     setMinimumWidth(1280);

@@ -1,4 +1,4 @@
-#include "ControllerWidget.h"
+#include "ControlWidget.h"
 
 #include <iostream>
 
@@ -10,18 +10,18 @@
 
 #include "IVideoFilter.h"
 
-ControllerWidget::ControllerWidget(QWidget* parent, std::shared_ptr<av::IPlayer> player) : QWidget(parent), m_player(player) {
+ControlWidget::ControlWidget(QWidget* parent, std::shared_ptr<av::IPlayer> player) : QWidget(parent), m_player(player) {
     // 初始化导入按钮
     m_buttonImport = new QPushButton("导入", this);
-    connect(m_buttonImport, &QPushButton::clicked, this, &ControllerWidget::onImportButtonClicked);
+    connect(m_buttonImport, &QPushButton::clicked, this, &ControlWidget::onImportButtonClicked);
 
     // 初始化播放按钮
     m_buttonPlay = new QPushButton("播放", this);
-    connect(m_buttonPlay, &QPushButton::clicked, this, &ControllerWidget::onPlayButtonClicked);
+    connect(m_buttonPlay, &QPushButton::clicked, this, &ControlWidget::onPlayButtonClicked);
 
     // 初始化导出按钮
     m_buttonExport = new QPushButton("开始录制", this);
-    connect(m_buttonExport, &QPushButton::clicked, this, &ControllerWidget::onExportButtonClicked);
+    connect(m_buttonExport, &QPushButton::clicked, this, &ControlWidget::onExportButtonClicked);
 
     // 初始化设置导出路径
     m_buttonExportPath = new QPushButton("设置导出路径", this);
@@ -47,16 +47,16 @@ ControllerWidget::ControllerWidget(QWidget* parent, std::shared_ptr<av::IPlayer>
     // 初始化视频滤镜按钮 - 垂直翻转
     m_buttonVideoFilterFlipVertical = new QPushButton("添加垂直翻转滤镜", this);
     connect(m_buttonVideoFilterFlipVertical, &QPushButton::clicked, this,
-            &ControllerWidget::onVideoFilterFlipVerticalButtonClicked);
+            &ControlWidget::onVideoFilterFlipVerticalButtonClicked);
 
     // 初始化视频滤镜按钮 - 灰度
     m_buttonVideoFilterGray = new QPushButton("添加黑白滤镜", this);
-    connect(m_buttonVideoFilterGray, &QPushButton::clicked, this, &ControllerWidget::onVideoFilterGrayButtonClicked);
+    connect(m_buttonVideoFilterGray, &QPushButton::clicked, this, &ControlWidget::onVideoFilterGrayButtonClicked);
 
     // 初始化视频滤镜按钮 - 反色
     m_buttonVideoFilterInvert = new QPushButton("添加反色滤镜", this);
     connect(m_buttonVideoFilterInvert, &QPushButton::clicked, this,
-            &ControllerWidget::onVideoFilterInvertButtonClicked);
+            &ControlWidget::onVideoFilterInvertButtonClicked);
 
     // 布局设置
     auto* layout = new QHBoxLayout(this);
@@ -72,7 +72,7 @@ ControllerWidget::ControllerWidget(QWidget* parent, std::shared_ptr<av::IPlayer>
     SetButtonsEnabled(false);
 }
 
-void ControllerWidget::onImportButtonClicked() {
+void ControlWidget::onImportButtonClicked() {
     if (!m_player) {
         return;
     }
@@ -93,7 +93,7 @@ void ControllerWidget::onImportButtonClicked() {
     }
 }
 
-void ControllerWidget::onPlayButtonClicked() {
+void ControlWidget::onPlayButtonClicked() {
     if (!m_player) {
         return;
     }
@@ -106,7 +106,7 @@ void ControllerWidget::onPlayButtonClicked() {
     }
 }
 
-void ControllerWidget::onExportButtonClicked() {
+void ControlWidget::onExportButtonClicked() {
     if (!m_player) {
         return;
     }
@@ -128,7 +128,7 @@ void ControllerWidget::onExportButtonClicked() {
     }
 }
 
-void ControllerWidget::onVideoFilterFlipVerticalButtonClicked() {
+void ControlWidget::onVideoFilterFlipVerticalButtonClicked() {
     if (!m_player) {
         return;
     }
@@ -141,7 +141,7 @@ void ControllerWidget::onVideoFilterFlipVerticalButtonClicked() {
     }
 }
 
-void ControllerWidget::onVideoFilterGrayButtonClicked() {
+void ControlWidget::onVideoFilterGrayButtonClicked() {
     if (!m_player) {
         return;
     }
@@ -154,7 +154,7 @@ void ControllerWidget::onVideoFilterGrayButtonClicked() {
     }
 }
 
-void ControllerWidget::onVideoFilterInvertButtonClicked() {
+void ControlWidget::onVideoFilterInvertButtonClicked() {
     if (!m_player) {
         return;
     }
@@ -167,7 +167,7 @@ void ControllerWidget::onVideoFilterInvertButtonClicked() {
     }
 }
 
-void ControllerWidget::RemoveAllVideoFilter() {
+void ControlWidget::RemoveAllVideoFilter() {
     m_player->RemoveVideoFilter(av::VideoFilterType::FlipVertical);
     m_buttonVideoFilterFlipVertical->setText("添加垂直翻转滤镜");
     m_player->RemoveVideoFilter(av::VideoFilterType::Gray);
@@ -176,7 +176,7 @@ void ControllerWidget::RemoveAllVideoFilter() {
     m_buttonVideoFilterInvert->setText("添加反色滤镜");
 }
 
-void ControllerWidget::SetButtonsEnabled(bool enabled) {
+void ControlWidget::SetButtonsEnabled(bool enabled) {
     m_buttonPlay->setEnabled(enabled);
     m_buttonExport->setEnabled(enabled);
     m_buttonVideoFilterFlipVertical->setEnabled(enabled);
