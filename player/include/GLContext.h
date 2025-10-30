@@ -15,10 +15,10 @@ enum class GLContextIndex {
     COUNT
 };
 
-class GLContext {
+class GLContext final {
 public:
     explicit GLContext(QOpenGLContext* context);
-    virtual ~GLContext();
+    ~GLContext();
 
     void Initialize(GLContextIndex contextIndex);   // 初始化OpenGL上下文
     void MakeCurrent(GLContextIndex contextIndex) const;  // 设置当前OpenGL上下文

@@ -1,11 +1,11 @@
 #include "GLContext.h"
 
-#include "../test/debug.h"
+#include "../utils/log.h"
 
 namespace av {
 
 GLContext::GLContext(QOpenGLContext* context) : m_sharedGLContext(context) {
-    int count = static_cast<int>(GLContextIndex::COUNT);
+    constexpr int count = static_cast<int>(GLContextIndex::COUNT);
     for (int i = 0; i < count; i++) {
         m_surfaces.emplace_back(new QOffscreenSurface()); // QOffscreenSurface 在 GUI 线程预创建
         m_surfaces[i]->create();
@@ -15,8 +15,7 @@ GLContext::GLContext(QOpenGLContext* context) : m_sharedGLContext(context) {
 }
 
 GLContext::~GLContext() {
-    int count = static_cast<int>(GLContextIndex::COUNT);
-    for (int i = 0; i < count; i++) {
+    for (int i = 0; i < static_cast<int>(GLContextIndex::COUNT); i++) {
         DoneCurrent(static_cast<GLContextIndex>(i));
         Destroy(static_cast<GLContextIndex>(i));
     }
@@ -27,8 +26,7 @@ void GLContext::Initialize(GLContextIndex contextIndex) {
     if (!m_sharedGLContext) {
         return;
     }
-    int index = static_cast<int>(contextIndex);
-    if (!m_glContexts[index]) {
+    if (const int index = static_cast<int>(contextIndex); !m_glContexts[index]) {
         m_glContexts[index] = new QOpenGLContext();
         m_glContexts[index]->setShareContext(m_sharedGLContext);
         m_glContexts[index]->create();
@@ -36,7 +34,7 @@ void GLContext::Initialize(GLContextIndex contextIndex) {
 }
 
 void GLContext::Destroy(GLContextIndex contextIndex) {
-    int index = static_cast<int>(contextIndex);
+    const int index = static_cast<int>(contextIndex);
     if (m_surfaces[index]) {
         delete m_surfaces[index];
         m_surfaces[index] = nullptr;
@@ -48,14 +46,14 @@ void GLContext::Destroy(GLContextIndex contextIndex) {
 }
 
 void GLContext::MakeCurrent(GLContextIndex contextIndex) const {
-    int index = static_cast<int>(contextIndex);
+    const int index = static_cast<int>(contextIndex);
     if (m_glContexts[index] && m_surfaces[index]) {
         m_glContexts[index]->makeCurrent(m_surfaces[index]);
     }
 }
 
 void GLContext::DoneCurrent(GLContextIndex contextIndex) const {
-    int index = static_cast<int>(contextIndex);
+    const int index = static_cast<int>(contextIndex);
     if (m_glContexts[index]) {
         m_glContexts[index]->doneCurrent();
     }

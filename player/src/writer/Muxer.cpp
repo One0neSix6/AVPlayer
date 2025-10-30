@@ -4,7 +4,7 @@ extern "C" {
 #include "libavutil/opt.h"
 }
 
-#include "../test/debug.h"
+#include "../utils/log.h"
 
 namespace av {
 

@@ -1,6 +1,6 @@
 #include "AudioEncoder.h"
 
-#include "../test/debug.h"
+#include "../utils/log.h"
 
 namespace av {
 

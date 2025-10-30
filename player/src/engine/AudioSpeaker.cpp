@@ -2,7 +2,7 @@
 
 #include <QDebug>
 
-#include "../test/debug.h"
+#include "../utils/log.h"
 
 namespace av {
 

@@ -1,6 +1,6 @@
 #include "VideoPipeline.h"
 
-#include "../test/debug.h"
+#include "../utils/log.h"
 
 namespace av {
 

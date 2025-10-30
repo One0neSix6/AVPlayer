@@ -4,7 +4,7 @@
 #include <sstream>
 
 #include "../utils/GLUtils.h"
-#include "../test/debug.h"
+#include "../utils/log.h"
 
 namespace av {
 
