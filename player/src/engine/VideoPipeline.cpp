@@ -44,6 +44,8 @@ void VideoPipeline::Stop() {
         m_thread.join();
         LogDebug("[thread] VideoPipeline thread join end");
     }
+    QOpenGLExtraFunctions* f = QOpenGLContext::currentContext()->extraFunctions();
+    f->glDeleteTextures(2, m_textureIds);
 }
 
 void VideoPipeline::ThreadLoop() {
