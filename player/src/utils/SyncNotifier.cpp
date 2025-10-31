@@ -16,7 +16,7 @@ bool SyncNotifier::Wait(const int timeout) {
                 return m_triggered.load();
             });
         } else {
-            const bool res = !m_cond.wait_for(lock, std::chrono::milliseconds(timeout), [this]() -> bool {
+            const bool res = m_cond.wait_for(lock, std::chrono::milliseconds(timeout), [this]() -> bool {
                 return m_triggered.load();
             });
             if (!res) {
