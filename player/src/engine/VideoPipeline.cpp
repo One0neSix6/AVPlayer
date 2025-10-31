@@ -8,7 +8,7 @@ IVideoPipeline* IVideoPipeline::Create(std::shared_ptr<GLContext> glContext) {
     return new VideoPipeline(glContext);
 }
 
-VideoPipeline::VideoPipeline(std::shared_ptr<GLContext> glContext) : m_glContext(glContext) {
+VideoPipeline::VideoPipeline(std::shared_ptr<GLContext> glContext) : m_glContext(std::move(glContext)) {
     m_thread = std::thread(&VideoPipeline::ThreadLoop, this);
     LogDebug("VideoPipeline thread create success, threadId = ", m_thread.get_id());
 }
@@ -49,8 +49,8 @@ void VideoPipeline::Stop() {
 }
 
 void VideoPipeline::ThreadLoop() {
-    m_glContext->Initialize(GLContextIndex::VIDEO);
-    m_glContext->MakeCurrent(GLContextIndex::VIDEO);
+    m_glContext->Initialize();
+    m_glContext->MakeCurrent();
 
     QOpenGLExtraFunctions* f = QOpenGLContext::currentContext()->extraFunctions();
     f->initializeOpenGLFunctions();
@@ -89,7 +89,7 @@ void VideoPipeline::ThreadLoop() {
         m_queue.clear();
     }
 
-    m_glContext->DoneCurrent(GLContextIndex::VIDEO);
+    m_glContext->DoneCurrent();
 }
 
 void VideoPipeline::PrepareVideoFrame(std::shared_ptr<IVideoFrame> frame) {

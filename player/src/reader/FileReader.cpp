@@ -110,6 +110,7 @@ void FileReader::OnNotifyVideoStream(AVStream* videoStream) {
 }
 
 void FileReader::OnNotifyAudioPacket(std::shared_ptr<IAVPacket> packet) {
+    // LogDebug("OnNotifyAudioPacket", packet->avPacket->pts);
     if (m_audioDecoder) {
         m_audioDecoder->Decode(packet);
     }

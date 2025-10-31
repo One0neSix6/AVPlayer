@@ -87,9 +87,6 @@ void AudioDecoder::SetStream(AVStream* stream) {
 }
 
 void AudioDecoder::Decode(const std::shared_ptr<IAVPacket> packet) {
-    if (packet == nullptr) {
-        return;
-    }
     std::lock_guard<std::mutex> lock(m_packetQueueMutex);
     if (packet->flags & AVFrameFlag::kFlush) {
         m_packetQueue.clear();
@@ -133,8 +130,7 @@ void AudioDecoder::CheckFlushPacket() {
     if (m_packetQueue.empty()) {
         return;
     }
-    auto packet = m_packetQueue.front();
-    if (packet->flags & AVFrameFlag::kFlush) {
+    if (m_packetQueue.front()->flags & AVFrameFlag::kFlush) {
         m_packetQueue.pop_front();
         avcodec_flush_buffers(m_codecContext);
 
@@ -163,7 +159,7 @@ void AudioDecoder::DecodeAVPacket() {
     }
     AVFrame* frame = av_frame_alloc();
     if (frame == nullptr) {
-        LogDebug("audio frame is null");
+        LogDebug("[DecodeAVPacket] audio frame alloc fail");
         return;
     }
     while (avcodec_receive_frame(m_codecContext, frame) >= 0) {
@@ -176,9 +172,9 @@ void AudioDecoder::DecodeAVPacket() {
             AV_ROUND_UP);
         // 根据样点数计算分配的内存大小
         int buffer_size = av_samples_get_buffer_size(nullptr, m_targetChannels, dst_nb_samples, AV_SAMPLE_FMT_S16, 1);
-        uint8_t* buffer = (uint8_t*)av_malloc(buffer_size);
+        uint8_t* buffer = static_cast<uint8_t*>(av_malloc(buffer_size));
         // 执行重采样，成功才返回实际样点数
-        int res = swr_convert(m_swrContext, &buffer, dst_nb_samples, (const uint8_t**)frame->data, frame->nb_samples);
+        int res = swr_convert(m_swrContext, &buffer, dst_nb_samples, const_cast<const uint8_t**>(frame->data), frame->nb_samples);
         if (res < 0) {
             LogDebug("swr convert fail, res = ", res);
             av_free(buffer);
@@ -186,7 +182,7 @@ void AudioDecoder::DecodeAVPacket() {
             return;
         }
         // 转为自定义格式
-        std::shared_ptr<IAudioSamples> samples = std::make_shared<IAudioSamples>();
+        auto samples = std::make_shared<IAudioSamples>();
         samples->sampleRate = m_targetSampleRate;
         samples->channels = m_targetChannels;
         samples->pts = frame->pts;

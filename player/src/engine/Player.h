@@ -80,7 +80,6 @@ private:
     std::atomic<bool> m_playing{false};
     std::atomic<bool> m_recording{false};
 
-    std::shared_ptr<GLContext> m_glContext;
     std::shared_ptr<IVideoDisplayView> m_videoDisplayView;
 
     FileParam m_fileParam;

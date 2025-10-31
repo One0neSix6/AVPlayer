@@ -4,7 +4,7 @@
 
 namespace av {
 
-AVSynchronizer::AVSynchronizer(std::shared_ptr<GLContext> glContext) : m_glContext(glContext) {
+AVSynchronizer::AVSynchronizer() {
     Start();
 }
 
@@ -69,8 +69,6 @@ void AVSynchronizer::Stop() {
 }
 
 void AVSynchronizer::ThreadLoop() {
-    m_glContext->Initialize(GLContextIndex::SYNC);
-    m_glContext->MakeCurrent(GLContextIndex::SYNC);
     while (true) {
         m_notifier.Wait(100);
         if (m_stoped) {
@@ -87,7 +85,6 @@ void AVSynchronizer::ThreadLoop() {
         std::lock_guard<std::mutex> lock(m_queueMutex);
         m_videoQueue.clear(); // 只清空视频数据队列即可，在 Synchronize 方法中音频队列已经清空了
     }
-    m_glContext->DoneCurrent(GLContextIndex::SYNC);
 }
 
 void AVSynchronizer::Synchronize() {

@@ -9,14 +9,11 @@ IPlayer* IPlayer::Create(QOpenGLContext* context) {
     return new Player(context);
 }
 
-Player::Player(QOpenGLContext* context) : m_glContext(std::make_shared<GLContext>(context)) {
-    m_glContext->Initialize(GLContextIndex::GUI);
-    m_glContext->MakeCurrent(GLContextIndex::GUI);
-
+Player::Player(QOpenGLContext* context) {
     m_fileReader = std::shared_ptr<IFileReader>(IFileReader::Create());
-    m_avSynchronizer = std::make_shared<AVSynchronizer>(m_glContext);
+    m_avSynchronizer = std::make_shared<AVSynchronizer>();
     m_audioPipeline = std::shared_ptr<IAudioPipeline>(IAudioPipeline::Create());
-    m_videoPipeline = std::shared_ptr<IVideoPipeline>(IVideoPipeline::Create(m_glContext));
+    m_videoPipeline = std::shared_ptr<IVideoPipeline>(IVideoPipeline::Create(std::make_shared<GLContext>(context)));
     m_audioSpeaker = std::shared_ptr<IAudioSpeaker>(IAudioSpeaker::Create(2, 44100));
 
     m_fileReader->SetListener(this);
@@ -37,8 +34,6 @@ Player::~Player() {
     m_audioSpeaker = nullptr;
     m_videoDisplayView = nullptr;
     m_fileWriter = nullptr;
-
-    m_glContext->DoneCurrent(GLContextIndex::GUI);
 }
 
 bool Player::Open(const std::string& url) {

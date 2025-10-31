@@ -89,9 +89,6 @@ void VideoDecoder::SetStream(AVStream* stream) {
 }
 
 void VideoDecoder::Decode(const std::shared_ptr<IAVPacket> packet) {
-    if (packet == nullptr) {
-        return;
-    }
     std::lock_guard<std::mutex> lock(m_packetQueueMutex);
     if (packet->flags & AVFrameFlag::kFlush) {
         m_packetQueue.clear();
