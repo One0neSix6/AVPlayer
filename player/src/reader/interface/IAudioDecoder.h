@@ -15,7 +15,7 @@ namespace av {
 
 struct IAudioDecoder {
 
-    static IAudioDecoder* Create(unsigned int targetChannels, unsigned int targetSampleRate);
+    static IAudioDecoder* Create(int targetChannels, int targetSampleRate);
 
     virtual ~IAudioDecoder() = default;
 

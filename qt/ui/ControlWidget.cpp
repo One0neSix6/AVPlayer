@@ -90,6 +90,8 @@ void ControlWidget::onImportButtonClicked() {
 #endif
     if (m_player->Open(videoFilePathStd)) {
         SetButtonsEnabled(true);
+    } else {
+        QMessageBox::information(nullptr, "提示", "导入文件失败！");
     }
 }
 

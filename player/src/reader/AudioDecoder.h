@@ -19,7 +19,7 @@ namespace av {
 
 class AudioDecoder final : public IAudioDecoder {
 public:
-    AudioDecoder(unsigned int targetChannels, unsigned int targetSampleRate);
+    AudioDecoder(int targetChannels, int targetSampleRate);
     ~AudioDecoder() override;
 
     void SetListener(IAudioDecoder::Listener* listener) override;
@@ -36,8 +36,8 @@ private:
     void ReleasePipelineAudioResource();
     void CleanUpContext();
 private:
-    unsigned int m_targetChannels;
-    unsigned int m_targetSampleRate;
+    int m_targetChannels;
+    int m_targetSampleRate;
     // 数据回调
     IAudioDecoder::Listener* m_listener{nullptr};
     std::recursive_mutex m_listenerMutex;
@@ -55,7 +55,7 @@ private:
 
     std::thread m_thread;
     SyncNotifier m_notifier;
-    std::atomic<bool> m_pause{true};
+    std::atomic<bool> m_playing{false};
     std::atomic<bool> m_stoped{false};
 
     AudioStreamInfo m_audioStreamInfo; // 音频流信息，回调给上层使用

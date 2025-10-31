@@ -100,12 +100,12 @@ void VideoDecoder::Decode(const std::shared_ptr<IAVPacket> packet) {
 }
 
 void VideoDecoder::Start() {
-    m_pause = false;
+    m_playing = true;
     m_notifier.Notify();
 }
 
 void VideoDecoder::Pause() {
-    m_pause = true;
+    m_playing = false;
     m_notifier.Notify();
 }
 
@@ -121,7 +121,7 @@ void VideoDecoder::ThreadLoop() {
             break;
         }
         CheckFlushPacket();
-        if (!m_pause && m_pipelineResourceCount > 0) {
+        if (m_playing && m_pipelineResourceCount > 0) {
             DecodeAVPacket();
         }
     }

@@ -72,12 +72,12 @@ namespace av {
     }
 
     void DeMuxer::Start() {
-        m_paused = false;
+        m_playing = true;
         m_notifier.Notify();
     }
 
     void DeMuxer::Pause() {
-        m_paused = true;
+        m_playing = false;
         m_notifier.Notify();
     }
 
@@ -106,7 +106,7 @@ namespace av {
             if (m_seek) {
                 ProcessSeek();
             }
-            if (!m_paused && (m_audioStream.pipelineResourceCount > 0 || m_videoStream.pipelineResourceCount > 0)) {
+            if (m_playing && (m_audioStream.pipelineResourceCount > 0 || m_videoStream.pipelineResourceCount > 0)) {
                 if (!ReadAndSendPacket()) {
                     break;
                 }
@@ -121,7 +121,7 @@ namespace av {
         {
             std::lock_guard<std::mutex> lock(m_formatMutex);
             if (m_formatCtx == nullptr) {
-                m_paused = true;
+                m_playing = false;
                 return true;
             }
             res = av_read_frame(m_formatCtx, &packet);
@@ -146,7 +146,7 @@ namespace av {
             // LogDebug("DeMuxer audio count = ", m_audioStream.pipelineResourceCount, ", video count = ", m_videoStream.pipelineResourceCount);
             av_packet_unref(&packet);
         } else if (res == AVERROR_EOF) {
-            m_paused = true;
+            m_playing = false;
             // LogDebug("ReadAndSendPacket , res = EOF");
         } else {
             LogDebug("ReadAndSendPacket error, res = ", res);
@@ -189,11 +189,7 @@ namespace av {
             m_listener->OnNotifyVideoPacket(videoPacket);
         }
 
-        if (m_seekResume) {
-            m_paused = false;
-        } else {
-            m_paused = true;
-        }
+        m_playing = m_seekResume.load();
 
         m_progress = -1.0f;
         m_seek = false;

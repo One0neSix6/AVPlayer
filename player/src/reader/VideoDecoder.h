@@ -57,7 +57,7 @@ private:
     std::atomic<int> m_pipelineResourceCount{3}; // 可用缓冲区大小
     std::shared_ptr<std::function<void()>> m_pipelineReleaseCallback;
 
-    std::atomic<bool> m_pause{true};
+    std::atomic<bool> m_playing{false};
     std::atomic<bool> m_stoped{false};
 
     VideoStreamInfo m_videoStreamInfo; // 视频流信息，回调给上层使用

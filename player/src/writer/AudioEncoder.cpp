@@ -37,13 +37,13 @@ bool AudioEncoder::Init(const AudioStreamInfo& audioStreamInfo) {
         return false;
     }
     // 编码器上下文参数设置
-    m_codecContext->sample_rate = audioStreamInfo.sampleRate;
+    m_codecContext->sample_rate = 44100;
     m_codecContext->sample_fmt = AV_SAMPLE_FMT_FLTP;
-    m_codecContext->channels = audioStreamInfo.channels;
-    m_codecContext->channel_layout = av_get_default_channel_layout(audioStreamInfo.channels);
+    m_codecContext->channels = 2;
+    m_codecContext->channel_layout = av_get_default_channel_layout(m_codecContext->channels);
     m_codecContext->bit_rate = 128000;
     m_codecContext->frame_size = 1024;
-    m_codecContext->time_base = {1, audioStreamInfo.sampleRate};
+    m_codecContext->time_base = {1, m_codecContext->sample_rate};
     // 开启编码器
     if (avcodec_open2(m_codecContext, codec, nullptr) < 0) {
         LogDebug("open audio encoder fail");
@@ -77,7 +77,7 @@ bool AudioEncoder::Init(const AudioStreamInfo& audioStreamInfo) {
     // 重采样
     m_swrContext = swr_alloc_set_opts(nullptr,
         m_codecContext->channel_layout, m_codecContext->sample_fmt, m_codecContext->sample_rate, // 输出格式
-        AV_CH_LAYOUT_STEREO, AV_SAMPLE_FMT_S16, audioStreamInfo.sampleRate, // 输入格式
+        av_get_default_channel_layout(audioStreamInfo.channels), audioStreamInfo.sampleFormat, audioStreamInfo.sampleRate, // 输入格式
         0, nullptr
     );
     if (m_swrContext == nullptr || swr_init(m_swrContext) < 0) {

@@ -49,8 +49,8 @@ private:
     std::recursive_mutex m_listenerMutex;
     IDeMuxer::Listener* m_listener;
 
-    // 暂停、停止、跳转进度条标志位
-    std::atomic<bool> m_paused{true};
+    // 播放、停止、跳转进度条标志位
+    std::atomic<bool> m_playing{false};
     std::atomic<bool> m_stoped{false};
     std::atomic<bool> m_seek{false};
     std::atomic<bool> m_seekResume{false}; // true：seek 前播放，false：seek 前暂停

@@ -47,10 +47,10 @@ bool Muxer::Init(const std::string& filePath, const FileParam& param) {
     if (codec) {
         AVCodecContext* codecContext = avcodec_alloc_context3(codec);
         if (codecContext) {
-            codecContext->sample_rate = param.audioInfo.sampleRate;
-            codecContext->channel_layout = av_get_default_channel_layout(param.audioInfo.channels);
-            codecContext->time_base = {1, param.audioInfo.sampleRate};
-            codecContext->channels = param.audioInfo.channels;
+            codecContext->sample_rate = 44100;
+            codecContext->channels = 2;
+            codecContext->channel_layout = av_get_default_channel_layout(codecContext->channels);
+            codecContext->time_base = {1, codecContext->sample_rate};
             codecContext->sample_fmt = AV_SAMPLE_FMT_FLTP;
             codecContext->bit_rate = 128000;
             codecContext->frame_size = 1024;

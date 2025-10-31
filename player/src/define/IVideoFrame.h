@@ -21,9 +21,6 @@ namespace av {
         std::weak_ptr<std::function<void()>> releaseCallBack;
 
         virtual ~IVideoFrame() {
-            if (textureId) {
-                // glDeleteTextures(1, &textureId);
-            }
             if (auto lockedPtr = releaseCallBack.lock()) {
                 (*lockedPtr)();
             }

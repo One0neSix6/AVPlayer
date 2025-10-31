@@ -3,11 +3,11 @@
 
 namespace av {
 
-IAudioDecoder* IAudioDecoder::Create(unsigned int targetChannels, unsigned int targetSampleRate) {
+IAudioDecoder* IAudioDecoder::Create(const int targetChannels, const int targetSampleRate) {
     return new AudioDecoder(targetChannels, targetSampleRate);
 }
 
-AudioDecoder::AudioDecoder(unsigned int targetChannels, unsigned int targetSampleRate)
+AudioDecoder::AudioDecoder(const int targetChannels, const int targetSampleRate)
     : m_targetChannels(targetChannels), m_targetSampleRate(targetSampleRate) {
     m_pipelineReleaseCallback = std::make_shared<std::function<void()>>([&]() -> void {
         ReleasePipelineAudioResource();
@@ -74,8 +74,9 @@ void AudioDecoder::SetStream(AVStream* stream) {
     }
     m_timeBase = stream->time_base;
     // 将音频流信息回调上层
-    m_audioStreamInfo.sampleRate = m_codecContext->sample_rate;
-    m_audioStreamInfo.channels = m_codecContext->channels;
+    m_audioStreamInfo.sampleRate = m_targetSampleRate;
+    m_audioStreamInfo.channels = m_targetChannels;
+    m_audioStreamInfo.sampleFormat = AV_SAMPLE_FMT_S16;
     {
         std::lock_guard<std::recursive_mutex> listenerLock(m_listenerMutex);
         if (m_listener) {
@@ -98,12 +99,12 @@ void AudioDecoder::Decode(const std::shared_ptr<IAVPacket> packet) {
 }
 
 void AudioDecoder::Start() {
-    m_pause = false;
+    m_playing = true;
     m_notifier.Notify();
 }
 
 void AudioDecoder::Pause() {
-    m_pause = true;
+    m_playing = false;
     m_notifier.Notify();
 }
 
@@ -119,7 +120,7 @@ void AudioDecoder::ThreadLoop() {
             break;
         }
         CheckFlushPacket();
-        if (!m_pause && m_pipelineResourceCount > 0) {
+        if (m_playing && m_pipelineResourceCount > 0) {
             DecodeAVPacket();
         }
     }
