@@ -75,6 +75,7 @@ void AVSynchronizer::ThreadLoop() {
             break;
         }
         if (m_reset) {
+            std::lock_guard<std::mutex> lock(m_queueMutex);
             m_audioQueue.clear();
             m_videoQueue.clear();
             m_reset = false;
