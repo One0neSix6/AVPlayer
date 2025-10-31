@@ -112,7 +112,6 @@ namespace av {
                 }
             }
         }
-        // LogDebug("DeMuxer ThreadLoop end");
     }
 
     bool DeMuxer::ReadAndSendPacket() {

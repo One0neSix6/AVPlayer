@@ -6,7 +6,9 @@
 PlayerWidget::OpenFileListener::OpenFileListener(PlayerWidget* playerWidget) : m_playerWidget(playerWidget) {};
 PlayerWidget::OpenFileListener::~OpenFileListener() = default;
 void PlayerWidget::OpenFileListener::NotifyOpenFileSuccess(const int width, const int height) {
+#ifdef DEBUG
     // qDebug() << "NotifyOpenFileSuccess, " << width << ", " << height;
+#endif
     m_playerWidget->SetVideoSourceSize(width, height);
 }
 
