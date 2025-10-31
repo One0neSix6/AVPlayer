@@ -13,8 +13,6 @@ class MainWindow final : public QWidget {
 public:
     MainWindow();
     ~MainWindow() override;
-protected:
-    void mouseDoubleClickEvent(QMouseEvent* event) override;
 private:
     class PlayBackListener final : public av::IPlaybackListener {
     public:

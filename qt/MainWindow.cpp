@@ -68,13 +68,3 @@ MainWindow::~MainWindow() {
     qDebug() << "[Debug] MainWindow::~MainWindow()";
 #endif
 }
-
-void MainWindow::mouseDoubleClickEvent(QMouseEvent* event) {
-    // 处理鼠标双击事件
-    QWidget::mouseDoubleClickEvent(event);
-    if (windowState() == Qt::WindowMaximized) {
-        showNormal();  // 如果窗口已最大化，则恢复正常大小
-    } else {
-        showMaximized();  // 否则，最大化窗口
-    }
-}
