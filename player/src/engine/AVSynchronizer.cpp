@@ -5,11 +5,18 @@
 namespace av {
 
 AVSynchronizer::AVSynchronizer() {
-    Start();
+    m_thread = std::thread(&AVSynchronizer::ThreadLoop, this);
+    LogDebug("AVSynchronizer thread create success, threadId = ", m_thread.get_id());
 }
 
 AVSynchronizer::~AVSynchronizer() {
-    Stop();
+    m_stoped = true;
+    m_notifier.Notify();
+    if (m_thread.joinable()) {
+        LogDebug("[thread] AVSynchronizer thread join begin");
+        m_thread.join();
+        LogDebug("[thread] AVSynchronizer thread join end");
+    }
 }
 
 void AVSynchronizer::SetListener(AVSynchronizer::Listener* listener) {
@@ -48,24 +55,6 @@ void AVSynchronizer::NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) {
 void AVSynchronizer::Reset() {
     m_reset = true;
     m_notifier.Notify();
-}
-
-void AVSynchronizer::Start() {
-    m_stoped = false;
-    m_audioStreamInfo.Reset();
-    m_videoStreamInfo.Reset();
-    m_thread = std::thread(&AVSynchronizer::ThreadLoop, this);
-    LogDebug("AVSynchronizer thread create success, threadId = ", m_thread.get_id());
-}
-
-void AVSynchronizer::Stop() {
-    m_stoped = true;
-    m_notifier.Notify();
-    if (m_thread.joinable()) {
-        LogDebug("[thread] AVSynchronizer thread join begin");
-        m_thread.join();
-        LogDebug("[thread] AVSynchronizer thread join end");
-    }
 }
 
 void AVSynchronizer::ThreadLoop() {

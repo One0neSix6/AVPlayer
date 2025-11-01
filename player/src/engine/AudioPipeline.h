@@ -8,7 +8,7 @@
 
 namespace av {
 
-class AudioPipeline : public IAudioPipeline {
+class AudioPipeline final : public IAudioPipeline {
 public:
     AudioPipeline();
     ~AudioPipeline() override;

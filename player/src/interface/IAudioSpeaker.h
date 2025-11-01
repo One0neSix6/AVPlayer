@@ -7,7 +7,7 @@
 namespace av {
 
 struct IAudioSpeaker {
-    static IAudioSpeaker* Create(unsigned int channels, unsigned int sampleRate);
+    static IAudioSpeaker* Create(int channels, int sampleRate);
 
     virtual ~IAudioSpeaker() = default;
 

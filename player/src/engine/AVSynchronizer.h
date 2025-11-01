@@ -9,7 +9,6 @@
 #include "../define/IAudioSamples.h"
 #include "../define/IVideoFrame.h"
 #include "../utils/SyncNotifier.h"
-#include "GLContext.h"
 
 namespace av {
 
@@ -31,8 +30,6 @@ public:
 
     void Reset(); // seek 触发
 private:
-    void Start();
-    void Stop();
     void ThreadLoop();
     void Synchronize();
 private:
@@ -43,7 +40,7 @@ private:
             currentTimeStamp = 0.0;
         }
     };
-
+private:
     std::mutex m_listenerMutex;
     AVSynchronizer::Listener* m_listener{nullptr};
 

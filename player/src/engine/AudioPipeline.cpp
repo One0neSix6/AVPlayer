@@ -7,15 +7,19 @@ IAudioPipeline* IAudioPipeline::Create() {
 }
 
 AudioPipeline::AudioPipeline() {
+#ifdef DEBUG
     const std::string filePath = "Debug/audio.pcm";
     if (std::filesystem::exists(filePath)) {
         std::filesystem::remove(filePath);
     }
     m_pcmFile.open(filePath, std::ios::out | std::ios::binary | std::ios::app);
+#endif
 }
 
 AudioPipeline::~AudioPipeline() {
+#ifdef DEBUG
     m_pcmFile.close();
+#endif
 }
 
 void AudioPipeline::SetListener(IAudioPipeline::Listener* listener) {
@@ -23,7 +27,7 @@ void AudioPipeline::SetListener(IAudioPipeline::Listener* listener) {
     m_listener = listener;
 }
 
-void AudioPipeline::NotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) {
+void AudioPipeline::NotifyAudioSamples(const std::shared_ptr<IAudioSamples> audioSamples) {
     if (!audioSamples) {
         return;
     }
@@ -32,7 +36,9 @@ void AudioPipeline::NotifyAudioSamples(std::shared_ptr<IAudioSamples> audioSampl
     if (m_listener) {
         m_listener->OnAudioPipelineNotifyAudioSamples(audioSamples);
     }
+#ifdef DEBUG
     m_pcmFile.write(reinterpret_cast<const char*>(audioSamples->pcmData.data()), audioSamples->pcmData.size() * sizeof(int16_t));
+#endif
 }
 
 }

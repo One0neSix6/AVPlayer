@@ -6,13 +6,12 @@
 
 namespace av {
 
-IAudioSpeaker* IAudioSpeaker::Create(const unsigned int channels, const unsigned int sampleRate) {
+IAudioSpeaker* IAudioSpeaker::Create(const int channels, const int sampleRate) {
     return new AudioSpeaker(channels, sampleRate);
 }
 
-AudioSpeaker::AudioSpeaker(const unsigned int channels, const unsigned int sampleRate, QObject* parent) : QIODevice(parent) {
-    m_mediaDevices = new QMediaDevices(nullptr);
-    m_audioDevice = m_mediaDevices->defaultAudioOutput();
+AudioSpeaker::AudioSpeaker(const int channels, const int sampleRate, QObject* parent) : QIODevice(parent) {
+    m_audioDevice = QMediaDevices::defaultAudioOutput();
 
     QAudioFormat format = m_audioDevice.preferredFormat();
     format.setChannelCount(channels);
@@ -41,12 +40,11 @@ AudioSpeaker::~AudioSpeaker() {
         delete m_audioSink;
         m_audioSink = nullptr;
     }
-    delete m_mediaDevices;
-    m_mediaDevices = nullptr;
 }
 
 void AudioSpeaker::PlayAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) {
     // LogDebug("AudioSpeaker::PlayAudioSamples call");
+    // LogDebug("AudioSpeaker::PlayAudioSamples", std::this_thread::get_id());
     std::lock_guard<std::mutex> lock(m_audioQueueMutex);
     m_audioQueue.push_back(audioSamples);
     emit readyRead();
@@ -78,6 +76,7 @@ qint64 AudioSpeaker::bytesAvailable() const {
 }
 
 qint64 AudioSpeaker::readData(char* data, qint64 maxlen) {
+    // LogDebug("AudioSpeaker::readData", std::this_thread::get_id());
     // 每次读取数据的大小最多为 maxlen，因此可能需要多次读取，offset 用来记录当前已经读取的大小
     if (m_audioSamples.pcmData.empty() || m_audioSamples.offset >= m_audioSamples.pcmData.size() * sizeof(int16_t)) {
         std::lock_guard<std::mutex> lock(m_audioQueueMutex);

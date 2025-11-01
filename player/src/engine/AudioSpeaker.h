@@ -16,7 +16,7 @@ namespace av {
 
 class AudioSpeaker final : public QIODevice, public IAudioSpeaker {
 public:
-    AudioSpeaker(unsigned int channels, unsigned int sampleRate, QObject* parent = nullptr);
+    AudioSpeaker(int channels, int sampleRate, QObject* parent = nullptr);
     ~AudioSpeaker() override;
 
     void PlayAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) override;
@@ -29,7 +29,6 @@ private:
     std::deque<std::shared_ptr<IAudioSamples>> m_audioQueue;
     mutable std::mutex m_audioQueueMutex;
 
-    QMediaDevices* m_mediaDevices{nullptr};
     QAudioDevice m_audioDevice;
     QAudioSink* m_audioSink{nullptr};
     IAudioSamples m_audioSamples;
