@@ -21,7 +21,7 @@ public:
     void Stop() override;
 private:
     void ThreadLoop();
-    void PrepareVideoFrame(std::shared_ptr<IVideoFrame> frame);
+    void PrepareVideoFrame(std::shared_ptr<IVideoFrame> frame, int index);
 private:
     std::recursive_mutex m_listenerMutex;
     IVideoPipeline::Listener* m_listener;
@@ -37,7 +37,7 @@ private:
 
     // 使用两个纹理用于双缓冲
     unsigned int m_textureIds[2]{0, 0};
-    bool m_textureFlag{true};
+    unsigned int m_pboIds[2]{0, 0};
 };
 
 }
