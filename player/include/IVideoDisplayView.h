@@ -16,7 +16,7 @@ struct IVideoDisplayView {
     virtual void InitializeGL() = 0;
 
     virtual void NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) = 0;
-    virtual void Render(int x, int y, int width, int height, float red, float green, float blue) = 0;
+    virtual void Render(int x, int y, int width, int height) = 0;
 
     virtual void AddVideoFilter(VideoFilterType type) = 0;
     virtual void RemoveVideoFilter(VideoFilterType type) = 0;

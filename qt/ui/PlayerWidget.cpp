@@ -47,7 +47,7 @@ void PlayerWidget::resizeGL(int w, int h) {
 void PlayerWidget::paintGL() {
     if (m_videoDisplayView) {
         // 只在 m_viewW × m_viewH 这块区域绘制视频
-        m_videoDisplayView->Render(m_viewX, m_viewY, m_viewW, m_viewH, 0.0f, 0.0f, 0.0f);
+        m_videoDisplayView->Render(m_viewX, m_viewY, m_viewW, m_viewH);
     }
     update();
 }

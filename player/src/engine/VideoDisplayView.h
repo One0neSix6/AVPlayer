@@ -16,7 +16,7 @@ public:
 
     void InitializeGL() override;
     void NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) override;
-    void Render(int x, int y, int width, int height, float red, float green, float blue) override;
+    void Render(int x, int y, int width, int height) override;
 
     void AddVideoFilter(VideoFilterType type) override;
     void RemoveVideoFilter(VideoFilterType type) override;
@@ -34,6 +34,7 @@ private:
 
     int m_videoFilter{0}; // 0: 无任何滤镜
     int m_videoFilterLocation{0}; // shader 中 uniform 的地址
+    int m_textureLocation{0}; // shader 中 texture1 的地址
 };
 
 }

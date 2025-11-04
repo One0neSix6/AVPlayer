@@ -57,15 +57,14 @@ VideoDisplayView::~VideoDisplayView() {
 }
 
 void VideoDisplayView::InitializeGL() {
-    auto *ctx = QOpenGLContext::currentContext();
-    Q_ASSERT(ctx);
-    m_glFunc = ctx->extraFunctions();
+    m_glFunc = QOpenGLContext::currentContext()->extraFunctions();
     m_glFunc->initializeOpenGLFunctions();
 
     m_shaderProgram = GLUtils::CompileAndLinkProgram(vertexShaderSource, fragmentShaderSource);
 
     m_videoFilterLocation = m_glFunc->glGetUniformLocation(m_shaderProgram, "videoFilter");
-    float vertices[] = {
+    m_textureLocation = m_glFunc->glGetUniformLocation(m_shaderProgram, "texture1");
+    constexpr float vertices[] = {
          // positions         // texture coords
          1.0f,  1.0f, 0.0f,   1.0f, 1.0f,
          1.0f, -1.0f, 0.0f,   1.0f, 0.0f,
@@ -73,7 +72,7 @@ void VideoDisplayView::InitializeGL() {
         -1.0f,  1.0f, 0.0f,   0.0f, 1.0f
     };
 
-    unsigned int indices[] = {0, 1, 3, 1, 2, 3};
+    const unsigned int indices[] = {0, 1, 3, 1, 2, 3};
 
     m_glFunc->glGenVertexArrays(1, &m_VAO);
     m_glFunc->glGenBuffers(1, &m_VBO);
@@ -104,42 +103,29 @@ void VideoDisplayView::NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame)
     m_videoFrame = videoFrame;
 }
 
-void VideoDisplayView::Render(int x, int y, int width, int height, float red, float green, float blue) {
+void VideoDisplayView::Render(const int x, const int y, const int width, const int height) {
     std::lock_guard<std::mutex> lock(m_frameMutex);
 
-    m_glFunc->glClearColor(red, green, blue, 1.0f);
+    m_glFunc->glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     m_glFunc->glClear(GL_COLOR_BUFFER_BIT);
 
     if (!m_videoFrame) {
         return;
     }
 
-    if (!m_videoFrame->textureId) {
-        m_glFunc->glGenTextures(1, &m_videoFrame->textureId);
-        m_glFunc->glBindTexture(GL_TEXTURE_2D, m_videoFrame->textureId);
-        m_glFunc->glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, m_videoFrame->width, m_videoFrame->height, 0, GL_RGBA, GL_UNSIGNED_BYTE,
-                     m_videoFrame->data.data());
-        m_glFunc->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        m_glFunc->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    }
-
     m_glFunc->glUseProgram(m_shaderProgram);
-    GLint loc = m_glFunc->glGetUniformLocation(m_shaderProgram, "texture1");
-    m_glFunc->glUniform1i(loc, 0);
-
-    m_glFunc->glActiveTexture(GL_TEXTURE0);
-    m_glFunc->glBindTexture(GL_TEXTURE_2D, m_videoFrame->textureId);
-
-    m_glFunc->glBindVertexArray(m_VAO);
-
-    m_glFunc->glViewport(x, y, width, height);
-
+    m_glFunc->glUniform1i(m_textureLocation, 0);
     // 处理滤镜
     m_glFunc->glUniform1i(m_videoFilterLocation, m_videoFilter);
 
-    m_glFunc->glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-    m_glFunc->glBindVertexArray(0);
+    m_glFunc->glActiveTexture(GL_TEXTURE0);
+    m_glFunc->glBindTexture(GL_TEXTURE_2D, m_videoFrame->textureId);
+    m_glFunc->glBindVertexArray(m_VAO);
 
+    m_glFunc->glViewport(x, y, width, height);
+    m_glFunc->glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+
+    m_glFunc->glBindVertexArray(0);
     m_glFunc->glBindTexture(GL_TEXTURE_2D, 0);
 }
 

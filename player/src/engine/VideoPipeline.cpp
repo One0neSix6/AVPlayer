@@ -91,13 +91,14 @@ void VideoPipeline::ThreadLoop() {
             initTextureFlag = true;
         }
         PrepareVideoFrame(frame, index);
-        index = (index + 1) % 2;
+        index ^= 1;
         f->glFinish();
         std::lock_guard<std::recursive_mutex> listenerLock(m_listenerMutex);
         if (m_listener) {
             m_listener->OnVideoPipelineNotifyVideoFrame(frame);
         }
     }
+
     {
         std::lock_guard<std::mutex> lock(m_queueMutex);
         m_queue.clear();
@@ -112,10 +113,9 @@ void VideoPipeline::ThreadLoop() {
 void VideoPipeline::PrepareVideoFrame(std::shared_ptr<IVideoFrame> frame, const int index) {
     QOpenGLExtraFunctions* f = QOpenGLContext::currentContext()->extraFunctions();
     frame->textureId = m_textureIds[index];
-    int nextIndex = (index + 1) % 2;
-    int dataSize = frame->width * frame->height * 4;
+    const int dataSize = frame->width * frame->height * 4;
 
-    // CPU 写当前 index 的数据
+    // CPU 将像素数据映射到 GPU 可访问区域，异步无需等待 GPU 处理。
     f->glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_pboIds[index]);
     void* ptr = f->glMapBufferRange(
         GL_PIXEL_UNPACK_BUFFER,
@@ -127,7 +127,8 @@ void VideoPipeline::PrepareVideoFrame(std::shared_ptr<IVideoFrame> frame, const 
         memcpy(ptr, frame->data.data(), dataSize);
         f->glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER);
     }
-    // GPU 将下一个 index 作为纹理源
+    // 使用上一帧 PBO 的像素提交给 GPU
+    const int nextIndex = index ^ 1;
     f->glBindTexture(GL_TEXTURE_2D, frame->textureId);
     f->glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_pboIds[nextIndex]);
     f->glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0,

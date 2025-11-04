@@ -9,8 +9,8 @@
 namespace av {
     struct IVideoFrame {
         int flags{0}; // 标志位
-        unsigned int width{0};
-        unsigned int height{0};
+        int width{0};
+        int height{0};
         int64_t pts{0}; // 显示时间戳
         int64_t duration{0}; // 持续时间
         int32_t timeBaseNum{1}; // 时间基数分子
