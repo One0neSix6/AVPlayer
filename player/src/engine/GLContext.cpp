@@ -6,13 +6,13 @@ namespace av {
 
 GLContext::GLContext(QOpenGLContext* context) : m_sharedGLContext(context), m_surface(new QOffscreenSurface()) {
     m_surface->create();
-    LogDebug("GLContext Constructor, threadId = ", std::this_thread::get_id);
+    LogDebug("GLContext Constructor, threadId = ", std::this_thread::get_id());
 }
 
 GLContext::~GLContext() {
     DoneCurrent();
     Destroy();
-    LogDebug("GLContext DeConstructor, threadId = ", std::this_thread::get_id);
+    LogDebug("GLContext DeConstructor, threadId = ", std::this_thread::get_id());
 }
 
 void GLContext::Initialize() {
