@@ -17,8 +17,6 @@ struct IVideoPipeline {
     };
     virtual void SetListener(IVideoPipeline::Listener* listener) = 0;
     virtual void NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) = 0;
-
-    virtual void Stop() = 0;
 };
 
 }

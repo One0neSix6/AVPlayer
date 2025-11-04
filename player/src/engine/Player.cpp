@@ -22,19 +22,7 @@ Player::Player(QOpenGLContext* context) {
     m_videoPipeline->SetListener(this);
 }
 
-Player::~Player() {
-    m_fileReader->Stop();
-    m_audioSpeaker->Stop();
-    m_videoPipeline->Stop();
-
-    m_fileReader = nullptr;
-    m_avSynchronizer = nullptr;
-    m_audioPipeline = nullptr;
-    m_videoPipeline = nullptr;
-    m_audioSpeaker = nullptr;
-    m_videoDisplayView = nullptr;
-    m_fileWriter = nullptr;
-}
+Player::~Player() = default;
 
 bool Player::Open(const std::string& url) {
     if (!m_fileReader) {

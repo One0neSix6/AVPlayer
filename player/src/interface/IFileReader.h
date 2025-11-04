@@ -29,7 +29,6 @@ struct IFileReader {
     virtual bool Open(const std::string& url) = 0;
     virtual void Start() = 0;
     virtual void Pause() = 0;
-    virtual void Stop() = 0;
     virtual void Seek(double progress) = 0;
 
     virtual double GetDuration() = 0;

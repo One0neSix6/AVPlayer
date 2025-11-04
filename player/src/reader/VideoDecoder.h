@@ -28,13 +28,13 @@ public:
 
     void Start() override;
     void Pause() override;
-    void Stop() override;
 private:
     void ThreadLoop();
     void CheckFlushPacket();
     void DecodeAVPacket();
     void ReleasePipelineVideoResource();
     void CleanUpContext();
+    void Stop();
 private:
     // 数据回调
     std::recursive_mutex m_listenerMutex;

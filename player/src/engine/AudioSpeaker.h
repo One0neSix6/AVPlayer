@@ -20,11 +20,11 @@ public:
     ~AudioSpeaker() override;
 
     void PlayAudioSamples(std::shared_ptr<IAudioSamples> audioSamples) override;
-    void Stop() override;
 private:
     qint64 readData(char* data, qint64 maxlen) override;
     qint64 writeData(const char* data, qint64 len) override;
     qint64 bytesAvailable() const override;
+    void Stop();
 private:
     std::deque<std::shared_ptr<IAudioSamples>> m_audioQueue;
     mutable std::mutex m_audioQueueMutex;

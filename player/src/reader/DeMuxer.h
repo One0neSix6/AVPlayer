@@ -22,7 +22,6 @@ public:
     bool Open(const std::string& url) override;
     void Start() override;
     void Pause() override;
-    void Stop() override;
     void Seek(double progress) override;
 
     double GetDuration() override;
@@ -40,6 +39,7 @@ private:
     void ReleaseVideoPiplineResource();
 
     void ProcessSeek();
+    void Stop();
 private:
     AVFormatContext* m_formatCtx{nullptr};
     std::mutex m_formatMutex;

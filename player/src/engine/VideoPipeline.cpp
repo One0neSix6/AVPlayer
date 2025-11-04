@@ -16,7 +16,7 @@ VideoPipeline::VideoPipeline(std::shared_ptr<GLContext> glContext) : m_glContext
 }
 
 VideoPipeline::~VideoPipeline() {
-    VideoPipeline::Stop();
+    Stop();
 }
 
 void VideoPipeline::SetListener(IVideoPipeline::Listener* listener) {

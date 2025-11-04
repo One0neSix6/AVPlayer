@@ -18,10 +18,10 @@ public:
 
     void SetListener(IVideoPipeline::Listener* listener) override;
     void NotifyVideoFrame(std::shared_ptr<IVideoFrame> videoFrame) override;
-    void Stop() override;
 private:
     void ThreadLoop();
     void PrepareVideoFrame(std::shared_ptr<IVideoFrame> frame, int index);
+    void Stop();
 private:
     std::recursive_mutex m_listenerMutex;
     IVideoPipeline::Listener* m_listener;

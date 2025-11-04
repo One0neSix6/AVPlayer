@@ -23,7 +23,6 @@ public:
     bool Open(const std::string& url) override;
     void Start() override;
     void Pause() override;
-    void Stop() override;
     void Seek(double progress) override;
 
     double GetDuration() override;

@@ -34,6 +34,7 @@ AudioSpeaker::AudioSpeaker(const int channels, const int sampleRate, QObject* pa
 }
 
 AudioSpeaker::~AudioSpeaker() {
+    Stop();
     QIODevice::close();
     if (m_audioSink) {
         m_audioSink->stop();

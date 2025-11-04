@@ -28,13 +28,13 @@ public:
 
     void Start() override;
     void Pause() override;
-    void Stop() override;
 private:
     void ThreadLoop();
     void CheckFlushPacket();
     void DecodeAVPacket();
     void ReleasePipelineAudioResource();
     void CleanUpContext();
+    void Stop();
 private:
     int m_targetChannels;
     int m_targetSampleRate;

@@ -75,18 +75,6 @@ void FileReader::Pause() {
     }
 }
 
-void FileReader::Stop() {
-    if (m_deMuxer) {
-        m_deMuxer->Stop();
-    }
-    if (m_audioDecoder) {
-        m_audioDecoder->Stop();
-    }
-    if (m_videoDecoder) {
-        m_videoDecoder->Stop();
-    }
-}
-
 void FileReader::Seek(double progress) {
     if (m_deMuxer) {
         m_deMuxer->Seek(progress);
