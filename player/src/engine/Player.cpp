@@ -72,7 +72,7 @@ void Player::Seek(double progress) {
     if (!m_fileReader) {
         return;
     }
-    m_fileReader->Seek(progress, IsPlaying());
+    m_fileReader->Seek(progress);
     m_avSynchronizer->Reset();
 }
 

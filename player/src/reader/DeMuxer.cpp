@@ -86,10 +86,9 @@ namespace av {
         m_notifier.Notify();
     }
 
-    void DeMuxer::Seek(double progress, bool isPlay) {
+    void DeMuxer::Seek(double progress) {
         m_progress = progress;
         m_seek = true;
-        m_seekResume = isPlay;
         m_notifier.Notify();
     }
 
@@ -187,8 +186,6 @@ namespace av {
             videoPacket->flags |= AVFrameFlag::kFlush;
             m_listener->OnNotifyVideoPacket(videoPacket);
         }
-
-        m_playing = m_seekResume.load();
 
         m_progress = -1.0f;
         m_seek = false;
