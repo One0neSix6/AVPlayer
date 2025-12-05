@@ -1,0 +1,10 @@
+{
+    "version": 4,
+    "vendor": {
+        "conan": {}
+    },
+    "include": [
+        "cmake-build-debug/build/generators/CMakePresets.json",
+        "cmake-build-release/build/generators/CMakePresets.json"
+    ]
+}
